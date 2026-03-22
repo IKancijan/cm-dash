@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import py_compile; py_compile.compile\\(''econet_monitor.py'', doraise=True\\)\")",
+      "Bash(brew list:*)",
+      "Read(//opt/homebrew/bin/**)",
+      "Read(//usr/local/bin/**)",
+      "Bash(curl -s -u admin:admin --max-time 30 \"http://192.168.1.180/econet/rmExistingLangs\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s -u admin:admin --max-time 30 http://192.168.1.180/econet/rmExistingLangs)",
+      "Bash(curl -v -u admin:admin --max-time 30 \"http://192.168.1.180/econet/rmExistingLangs\")",
+      "Bash(curl -s -u admin:admin --max-time 30 \"http://192.168.1.180/econet/sysParams\")",
+      "Bash(curl -s -u admin:admin --max-time 30 \"http://192.168.1.180/econet/getSchedule\")",
+      "Bash(for endpoint:*)",
+      "Bash(do echo:*)",
+      "WebSearch",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:pyplumio.denpa.pro)",
+      "WebFetch(domain:github.com)"
+    ]
+  }
+}
