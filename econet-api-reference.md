@@ -3,14 +3,42 @@
 ## System Overview
 
 **Heat pump**: Centrometal MHP10R290CM (R290, 10kW, single-phase, high-temp)
+**Controller**: HPCU360iCMP (touch screen panel + executive module)
 **Controller firmware**: S004.73 (controller), S004.43 (ecoNET300), C100.01.50 (heat pump module)
 **Serial**: 196SDHKA551GCPM60ZJ42RA
-**Connection**: ecoNET300 local REST API over HTTP
+**Connection**: ecoNET300 (HPnet300CM) local REST API over HTTP
 
-### System Layout
-- **Heat pump** (pompa_ciepla) → **Hydraulic crossover** → **Buffer tank** (Bufor)
-- **Circuit 1**: Floor heating — DISABLED (configured but not active, Circuit1CurrentTemp = 0)
-- **Circuit 2**: Floor heating (active) — with mixer, pump & eSTER thermostat (temp_grzejnik2 on schema)
+### Hardware Architecture (from HPCU360iCMP Technical Manual)
+
+The HPCU360iCMP controller consists of two components:
+- **Control panel**: Touch screen (480x272 px), 12 VDC, room-mountable, can act as room thermostat
+- **Executive module**: Wall-mounted, 230 VAC, connects to pumps/servos/sensors, 6A rated
+
+**Supported hydraulic schemes:**
+- **Scheme 2**: Hydraulic crossover + DHW tank — crossover serves as low-loss header
+- **Scheme 3** (this system): Buffer tank + DHW tank — buffer stores thermal energy
+
+**Circuit architecture:**
+- **Circuit 1** = Direct circuit (no mixer valve) — pump only, flow temp follows buffer directly. Preset temp auto-increases to guarantee heat for adjustable circuits.
+- **Circuits 2–3** = Adjustable circuits (with mixer valve + servo) — independent temp control via mixing valve. Valve opening time configurable (90–255 sec typical).
+- **Circuits 4–7** = Additional adjustable circuits (firmware support, require additional modules)
+
+**Circuit types** (selectable per circuit):
+- **Radiator** — standard radiator heating
+- **Floor heating** — with max temp protection (controller caps at 55°C to prevent floor damage/burns)
+- **Fan-coil** — heating/cooling via fan-coil unit. Note: when cooling mode active, fan-coil circuit has priority and won't heat.
+
+**Temperature sensors:**
+- CT-10: Standard sensor (-40 to +110°C), NTC 10K thermistor
+- CT10-P: Outdoor sensor (-40 to +40°C), NTC 10K thermistor
+- 999.0°C = no sensor connected
+
+**Cascade support**: Up to 5 heat pumps via M-BUS (ModBus). Priority: pump group > start count > runtime.
+
+### Current System Layout
+- **Heat pump** (pompa_ciepla) → **Buffer tank** (Bufor, scheme 3)
+- **Circuit 1**: Floor heating — DISABLED (configured but not active, Circuit1CurrentTemp = 0). Direct circuit, no mixer.
+- **Circuit 2**: Floor heating (active) — adjustable circuit with mixer, pump & eSTER thermostat
 - **DHW**: Domestic hot water tank (CWU) — DISABLED on physical controller
 - Circuits 3–7: Configured in firmware but no sensors connected (999.0°C = no sensor)
 
@@ -231,6 +259,33 @@ Each entry format: `[[[value, type, unit]], is_visible_on_schema, is_present_in_
 | 702 | SummerOn | 19 | 17 | 30 | Enable summer mode at this outside temp |
 | 703 | SummerOff | 17 | 0 | 19 | Disable summer mode at this outside temp |
 
+### Weather Control & Heating Curves (from Technical Manual)
+
+Flow temperature is calculated from the heating curve based on outdoor temperature. Proper curve selection is critical for room temperature stability.
+
+**Heating curve guidelines:**
+- Floor heating: **0.2–0.8**
+- Low temperature radiator heating: **0.8–1.6**
+
+**Heating curve tuning:**
+- If outdoor temp drops and room temp *increases* → curve is too high, lower it
+- If outdoor temp drops and room temp *also drops* → curve is too low, raise it
+- If room temp is correct during frost but too low in warmer weather → increase curve shift, decrease curve
+- If room temp is too low during frost but too high in warmer weather → decrease curve shift, increase curve
+
+**Operating modes:**
+- **Comfort (Day)**: Room temp = Preset comfort temperature
+- **Eco (Night)**: Room temp = Preset economical temperature
+- **Schedule**: Switches between Comfort/Eco based on time programs
+- **Auto-Comfort**: Comfort during scheduled periods, circuit OFF outside them
+- **Auto-Eco**: Eco during scheduled periods, circuit OFF outside them
+- **Off**: Circuit disabled
+
+**DHW modes:**
+- **On**: DHW tank maintains preset temperature
+- **Off**: DHW heating disabled
+- **One-time load**: Single DHW charge cycle (useful when DHW normally off to save energy)
+
 ### Heat Pump Module Parameters
 
 | ID | Name | Value | Description |
@@ -257,6 +312,42 @@ Each entry format: `[[[value, type, unit]], is_visible_on_schema, is_present_in_
 | 433 | CirculationTempStart | 30 | 20 | 60 | Start temperature (°C) |
 | 434 | CirculationTimework | 20 | 1 | 100 | Work time (min) |
 | 435 | CirculationTimestop | 10 | 1 | 100 | Pause time (min) |
+
+### AHS (Additional Heat Source)
+
+| ID | Name | Value | Description |
+|---|---|---|---|
+| — | AHS enable | choiceParam | Enable/disable additional heat source |
+| — | AHS enable condition | choiceParam | Mode: Time, Delta, or Outdoor temp |
+
+**AHS modes** (from technical manual):
+- **Time**: AHS activates after set time if HP can't reach target. Requires outdoor temp below threshold.
+- **Delta**: AHS activates if supply temp doesn't rise by 1°C within set time. Requires outdoor temp below threshold.
+- **Outdoor temp**: AHS activates when outdoor temp drops below set threshold. Configurable set temp during AHS operation + hysteresis.
+
+### IBH (Internal Backup Heater)
+
+| ID | Name | Description |
+|---|---|---|
+| 1089 | MODParametersettings2 | IBH parameter bitmask |
+
+**IBH settings** (from technical manual):
+- IBH support enable — enable/disable flow heater support
+- Outdoor temp for enable IBH — below this value, IBH activates
+- Temp outlet diff for enable IBH (dT1) — delta of set vs current supply temp above which IBH activates
+- IBH1 time delay, IBH1-2 time delay — set per HP manufacturer recommendations
+
+### Legionella Disinfection
+
+| ID | Name | Value | Description |
+|---|---|---|---|
+| 1214 | centrometal_disinfection | 0 | Disinfection settings bitmask |
+
+**Disinfection options** (from technical manual):
+- Support: OFF / AHS / DHW heater
+- Preset temperature during disinfection
+- Starting hour and start day of week
+- "Only AHS" option when AHS selected
 
 ---
 
@@ -551,10 +642,34 @@ Available languages: EN, HR (and others via cloud)
 
 ---
 
+## Electrical Connections (from Technical Manual)
+
+Key terminal layout:
+- **Terminals 1–22**: Mains 230 VAC devices (pumps, servos, heaters, valves)
+- **Terminals 23–50**: Low-voltage signals (max 15 VDC) — sensors, thermostats, communication
+- **G1**: Control panel / room panel connection
+- **H-BUS**: CN30 contact of heat pump (HomeBus communication)
+- **M-BUS**: Heat pump cascade (ModBus communication)
+- **IM**: HPnet300CM Internet module (ecoNET300)
+
+Key components on electrical scheme:
+- **3WV**: 3-way switching valve for heat buffer/DHW tank
+- **C2-P, C3-P**: Circuit 2/3 water pumps
+- **C2-M, C3-M**: Circuit 2/3 mixing valve servos
+- **C2-S, C3-S**: Circuit 2/3 temperature sensors (CT-10)
+- **CP**: DHW circulation pump
+- **DHWH**: DHW tank heater
+- **AHS**: Additional heat source relay
+- **PS1, PS2**: Switches (On-Off type) for adjustable circuits 2/3
+- **BH, BL**: Upper/lower buffer temperature sensors
+- **DHW-S**: DHW tank temperature sensor
+- **CP-S**: Outdoor temperature sensor (CT10-P)
+
 ## Resources
 
 | Resource | URL |
 |---|---|
+| HPCU360iCMP Technical Manual (EN) | /Users/infinum/Downloads/HPCU360iCMP-technical-instructions-ENG.pdf |
 | Full ecoNET300 parameter list | https://gist.github.com/LeeNuss/accef83caf6c2294c0eb8e43867c04e7 |
 | OpenEnergyMonitor HP290 thread | https://community.openenergymonitor.org/t/reading-onboard-data-from-grant-aerona-hp290-homeassistant/29271 |
 | emonHub ecoNET300 interfacer | https://github.com/dconlon/emonhub/blob/local-production/src/interfacers/EmonHubEconet300Interfacer.py |
@@ -567,4 +682,4 @@ Available languages: EN, HR (and others via cloud)
 
 ---
 
-*Confirmed against live API data — March 21, 2026*
+*Confirmed against live API data and HPCU360iCMP technical manual — March 23, 2026*
