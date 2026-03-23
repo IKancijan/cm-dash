@@ -273,6 +273,13 @@ def import_to_firestore(
         batch.commit()
         committed += remainder
 
+    # Write the latest snapshot as the device document (for real-time dashboard)
+    if documents:
+        latest_data = documents[-1][1]
+        device_ref = db.collection("devices").document(device_id)
+        device_ref.set(latest_data)
+        logger.info("Updated devices/%s with latest snapshot", device_id)
+
     logger.info("Import complete: %d documents → devices/%s/history/", committed, device_id)
 
 
