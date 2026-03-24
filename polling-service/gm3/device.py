@@ -156,14 +156,21 @@ class GM3Device:
             await self.transport.send_frame(frame)
 
             resp = await self._read_response(RESP_READ_VAL, timeout=timeout)
-            if resp and len(resp.data) > 3:
+            if resp and len(resp.data) >= 3:
                 resp_id = struct.unpack("<H", resp.data[1:3])[0]
                 if resp_id == param.id:
                     raw_value = resp.data[3:]
-                    return param.decode_value(raw_value)
+                    if raw_value:
+                        return param.decode_value(raw_value)
+                    return 0  # empty payload = zero value
+                else:
+                    logger.debug("ID mismatch: expected %d, got %d", param.id, resp_id)
+            elif resp:
+                logger.debug("Short response for %s: cmd=0x%02X len=%d data=%s",
+                             slug, resp.cmd, len(resp.data), resp.data.hex())
 
             if attempt < retries - 1:
-                await asyncio.sleep(0.2 * (attempt + 1))
+                await asyncio.sleep(0.1 * (attempt + 1))
 
         logger.warning("Failed to read %s after %d retries", slug, retries)
         return None
