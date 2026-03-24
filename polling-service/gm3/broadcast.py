@@ -41,27 +41,31 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
 
     # --- Temperatures (ADCA0-ADCA7 converted to °C) ---
     # 999.0 = sensor not connected (filtered out)
-    # Broadcast indices 31-39 correspond to ADCA0-ADCB0 float conversions
-    31: ("temp_cwu", "float", "sensor"),            # DHW / hot water (ADCA0)
-    32: ("temp_buffer_upper", "float", "sensor"),    # Buffer tank upper (ADCA1)
-    33: ("temp_buffer_lower", "float", "sensor"),    # Buffer tank lower (ADCA2)
-    34: ("temp_clutch", "float", "sensor"),           # Clutch / compressor (ADCA3)
-    35: ("temp_supply", "float", "sensor"),           # Heating supply (ADCA4)
-    36: ("temp_circuit2", "float", "sensor"),         # Circuit 2 (ADCA5)
-    37: ("temp_circuit3", "float", "sensor"),         # Circuit 3 / weather (ADCA6)
-    38: ("temp_outside", "float", "sensor"),          # Outside / weather (ADCA7)
-    39: ("temp_adcb0", "float", "sensor"),            # ADCB0
+    # Field names match cm-dash-web DeviceSnapshot interface
+    31: ("water_heater_temp", "float", "sensor"),      # DHW / CWU (ADCA0)
+    32: ("upper_buffer_temp", "float", "sensor"),       # Buffer tank upper (ADCA1)
+    33: ("lower_buffer_temp", "float", "sensor"),       # Buffer tank lower (ADCA2)
+    34: ("hp_water_inlet_temp", "float", "sensor"),     # HP water inlet / clutch (ADCA3)
+    35: ("hp_water_outlet_temp", "float", "sensor"),    # HP water outlet / supply (ADCA4)
+    36: ("circuit2_flow_temp", "float", "sensor"),      # Circuit 2 flow (ADCA5)
+    37: ("circuit3_flow_temp", "float", "sensor"),      # Circuit 3 flow (ADCA6)
+    38: ("outside_temp", "float", "sensor"),             # Outside / weather (ADCA7)
+    39: ("circuit1_flow_temp", "float", "sensor"),       # Circuit 1 flow (ADCB0)
 
     # --- Calculated / target temperatures ---
-    51: ("calc_outside", "float", "sensor"),
-    53: ("calc_return", "float", "sensor"),
-    54: ("target_supply", "float", "sensor"),        # Supply setpoint
-    56: ("calc_supply", "float", "sensor"),
-    58: ("calc_weather", "float", "sensor"),
-    82: ("target_room", "float", "sensor"),          # Room/comfort setpoint
+    51: ("outside_temp_calc", "float", "sensor"),
+    53: ("return_temp_calc", "float", "sensor"),
+    54: ("target_supply_temp", "float", "sensor"),      # Supply setpoint
+    56: ("supply_temp_calc", "float", "sensor"),
+    58: ("outside_temp_weather", "float", "sensor"),
+    82: ("target_room_temp", "float", "sensor"),        # Room/comfort setpoint
 
     # --- Circuit 2 (block 300+) ---
     315: ("mixer2_valve_position", "float", "sensor"),
+
+    # --- Thermostat temps (if available in later blocks) ---
+    # These will be added once we identify which broadcast indices
+    # correspond to thermostat_temp_circuit1/2
 
     # --- Network info ---
     329: ("econet_firmware", "str", "info"),

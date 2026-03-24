@@ -41,16 +41,15 @@ def make_push_callback(device_id: str):
 
     async def push_readings(readings: dict[str, Any]) -> None:
         """Push readings to Firestore under devices/{device_id}."""
-        timestamp = readings.get("timestamp", datetime.now(timezone.utc).isoformat())
+        # Add source marker for the dashboard
+        doc = {**readings, "_source": "gm3_broadcast"}
 
         # devices/{device_id} — overwrite with latest snapshot
-        device_ref.set(readings)
+        device_ref.set(doc)
         logger.debug("Updated devices/%s", device_id)
 
         # devices/{device_id}/history/{auto_id} — append
-        # Store timestamp as a Firestore-native datetime for querying
-        history_doc = {**readings}
-        history_ref.add(history_doc)
+        history_ref.add(doc)
         logger.debug("Appended to devices/%s/history", device_id)
 
         logger.info("[%s] Pushed %d data points to Firestore", device_id, len(readings) - 1)
