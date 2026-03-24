@@ -91,36 +91,44 @@ class GM3Device:
             frame = await self.transport.read_frame(timeout=min(remaining, 1.0))
             if not frame:
                 continue
-            # Skip broadcasts and our own echoes
+            # Skip broadcasts
             if frame.cmd in (CMD_BROADCAST_HEADER, CMD_BROADCAST_DATA):
                 continue
-            if frame.cmd == CMD_PING and frame.src == self.src:
-                continue  # our own ping echo
+            # Skip PING frames that aren't responses (our echo + real panel pings)
+            if frame.cmd == CMD_PING and frame.src != self.dest:
+                continue
             if frame.cmd == expected_cmd:
                 return frame
-            # Return any non-broadcast response
+            # Return any non-broadcast response from the controller
             if frame.src == self.dest:
                 return frame
 
-    async def register(self, timeout: float = 5.0) -> bool:
+    async def register(self, timeout: float = 10.0, retries: int = 3) -> bool:
         """Register with the controller via PING handshake.
 
         Must be called before SCAN/READ/WRITE commands will work.
+        Retries multiple times since the bus is noisy with broadcasts.
         """
-        # Drain any pending data first
-        for _ in range(6):
-            await self.transport.read_frame(timeout=0.3)
+        for attempt in range(retries):
+            # Drain pending broadcast traffic
+            while True:
+                f = await self.transport.read_frame(timeout=0.2)
+                if not f:
+                    break
 
-        frame = GM3Frame(dest=self.dest, src=self.src, cmd=CMD_PING)
-        await self.transport.send_frame(frame)
+            frame = GM3Frame(dest=self.dest, src=self.src, cmd=CMD_PING)
+            await self.transport.send_frame(frame)
 
-        resp = await self._read_response(RESP_PING, timeout=timeout)
-        if resp:
-            logger.info("Registered with controller (src=%d)", self.src)
-            self._registered = True
-            return True
+            resp = await self._read_response(RESP_PING, timeout=timeout / retries)
+            if resp:
+                logger.info("Registered with controller (src=%d)", self.src)
+                self._registered = True
+                return True
 
-        logger.error("Registration failed — no PING response")
+            logger.warning("Registration attempt %d/%d failed, retrying...", attempt + 1, retries)
+            await asyncio.sleep(0.5)
+
+        logger.error("Registration failed after %d attempts — no PING response", retries)
         return False
 
     async def _ensure_registered(self) -> bool:
