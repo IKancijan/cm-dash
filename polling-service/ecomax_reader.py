@@ -1,204 +1,85 @@
 """
-ecoMAX Reader — event-driven sensor data from ecoMAX controller via PyPlumIO.
+ecoMAX Reader — reads sensor data from ecoMAX 360i via GM3 protocol over RS-485.
 
-Instead of polling on an interval, we subscribe to sensor changes.
-PyPlumIO fires callbacks only when values actually change.
-
-We use filters to control Firebase write frequency:
-- on_change: only fire when value differs from previous
-- throttle: limit callback frequency (avoid flooding Firebase)
+Reads all parameters from device_map.json at a configurable interval.
+Only pushes to Firebase when values have actually changed.
 """
 
 import asyncio
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable, Awaitable
 
-import pyplumio
-from pyplumio.filters import on_change, throttle
+from gm3.transport import GM3SerialTransport
+from gm3.device import GM3Device
 
 logger = logging.getLogger(__name__)
 
-# Sensors to subscribe to, grouped by type.
-TEMPERATURE_SENSORS = [
-    "heating_temp",
-    "return_temp",
-    "outside_temp",
-    "exhaust_temp",
-    "feeder_temp",
-    "water_heater_temp",
-    "lower_buffer_temp",
-    "upper_buffer_temp",
-    "solar_temp",
-    "fireplace_temp",
-]
-
-PERFORMANCE_SENSORS = [
-    "heating_power",
-    "heating_load",
-    "fan_power",
-    "flame_intensity",
-    "oxygen_level",
-    "fuel_level",
-    "fuel_consumption",
-    "total_fuel_burned",
-]
-
-STATUS_SENSORS = [
-    "heating_pump",
-    "water_heater_pump",
-    "circulation_pump",
-    "fan",
-    "lighter",
-    "exhaust_fan",
-    "solar_pump",
-    "fireplace_pump",
-]
-
-TARGET_SENSORS = [
-    "heating_target_temp",
-    "water_heater_target_temp",
-]
-
-ALL_SENSORS = TEMPERATURE_SENSORS + PERFORMANCE_SENSORS + STATUS_SENSORS + TARGET_SENSORS
+DEFAULT_DEVICE_MAP = Path(__file__).parent / "device_map.json"
 
 
-class EcoMaxCollector:
-    """Collects sensor values via event callbacks and provides snapshots.
-
-    Subscribes to all available sensors on the ecoMAX device. Each value
-    is updated in-place as changes arrive. The `snapshot()` method returns
-    the current state of all collected values.
-
-    A periodic flush callback pushes the latest snapshot to Firebase
-    (or any other sink) at a configurable interval.
-    """
-
-    def __init__(
-        self,
-        flush_callback: Callable[[dict[str, Any]], Awaitable[None]],
-        flush_interval: int = 10,
-        throttle_seconds: int = 5,
-    ):
-        """
-        Args:
-            flush_callback: Async function called with a snapshot dict each flush cycle.
-            flush_interval: Seconds between Firebase pushes.
-            throttle_seconds: Minimum seconds between processing the same sensor's updates.
-        """
-        self.flush_callback = flush_callback
-        self.flush_interval = flush_interval
-        self.throttle_seconds = throttle_seconds
-        self._values: dict[str, Any] = {}
-        self._updated = False
-
-    def snapshot(self) -> dict[str, Any]:
-        """Return a copy of all current sensor values with a timestamp."""
-        return {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            **self._values,
-        }
-
-    def _make_sensor_callback(self, sensor_name: str):
-        """Create an async callback for a specific sensor."""
-
-        async def _on_value(value) -> None:
-            self._values[sensor_name] = value
-            self._updated = True
-            logger.debug("  %s = %s", sensor_name, value)
-
-        return _on_value
-
-    async def subscribe_all(self, ecomax) -> int:
-        """Subscribe to all available sensors on the device.
-
-        Returns the number of sensors successfully subscribed.
-        """
-        subscribed = 0
-
-        for sensor in ALL_SENSORS:
-            try:
-                callback = self._make_sensor_callback(sensor)
-                filtered = throttle(on_change(callback), seconds=self.throttle_seconds)
-                ecomax.subscribe(sensor, filtered)
-                subscribed += 1
-            except (KeyError, ValueError) as e:
-                logger.debug("  %s — not available: %s", sensor, e)
-
-        # Try mixer subscriptions
-        try:
-            mixers = await ecomax.get("mixers")
-            for i, mixer in enumerate(mixers):
-                prefix = f"mixer_{i + 1}"
-                for key in ["current_temp", "target_temp", "pump"]:
-                    try:
-                        callback = self._make_sensor_callback(f"{prefix}_{key}")
-                        filtered = throttle(on_change(callback), seconds=self.throttle_seconds)
-                        mixer.subscribe(key, filtered)
-                        subscribed += 1
-                    except (KeyError, ValueError):
-                        pass
-        except (KeyError, asyncio.TimeoutError):
-            logger.debug("No mixer data available")
-
-        logger.info("Subscribed to %d sensors", subscribed)
-        return subscribed
-
-    async def flush_loop(self) -> None:
-        """Periodically flush the latest snapshot to the callback.
-
-        Only pushes when at least one value has changed since the last flush.
-        """
-        while True:
-            await asyncio.sleep(self.flush_interval)
-
-            if self._updated and self._values:
-                snapshot = self.snapshot()
-                await self.flush_callback(snapshot)
-                self._updated = False
-                logger.info("Flushed %d data points", len(snapshot) - 1)
-
-
-async def run_event_driven(
+async def run_polling(
     serial_port: str,
     baudrate: int,
     flush_callback: Callable[[dict[str, Any]], Awaitable[None]],
     flush_interval: int = 10,
-    throttle_seconds: int = 5,
+    device_map_path: str | Path = DEFAULT_DEVICE_MAP,
 ) -> None:
-    """Main entry point — connect, subscribe, flush on interval.
+    """Connect to ecoMAX 360i, read all parameters on interval, flush changes.
 
     Args:
         serial_port: Path to USB-RS485 adapter, e.g. "/dev/ttyUSB0"
-        baudrate: Serial baudrate (default 115200)
-        flush_callback: Async function that receives a snapshot dict each cycle
-        flush_interval: Seconds between pushes to Firebase
-        throttle_seconds: Minimum seconds between processing same sensor's updates
+        baudrate: Serial baudrate
+        flush_callback: Async function that receives a readings dict each cycle
+        flush_interval: Seconds between read cycles
+        device_map_path: Path to device_map.json (generated by discover.py)
     """
-    collector = EcoMaxCollector(
-        flush_callback=flush_callback,
-        flush_interval=flush_interval,
-        throttle_seconds=throttle_seconds,
-    )
+    transport = GM3SerialTransport(serial_port, baudrate)
+    await transport.connect()
 
-    async with pyplumio.open_serial_connection(serial_port, baudrate=baudrate) as conn:
-        ecomax = await conn.get("ecomax")
-        logger.info("Connected to ecoMAX device")
-
-        count = await collector.subscribe_all(ecomax)
+    try:
+        device = GM3Device(transport)
+        count = device.load_device_map(device_map_path)
         if count == 0:
-            logger.error("No sensors found — check RS-485 connection")
+            logger.error("No parameters in device map. Run discover.py first.")
+            return
+
+        # Verify connection
+        logger.info("Pinging controller...")
+        if not await device.ping(timeout=5.0):
+            logger.error("No response from controller. Check wiring and baudrate.")
             return
 
         logger.info(
-            "Event-driven mode: flushing every %ds, throttle per sensor: %ds",
+            "Connected. Reading %d parameters every %ds",
+            count,
             flush_interval,
-            throttle_seconds,
         )
 
-        # Run flush loop and keep connection alive concurrently
-        flush_task = asyncio.create_task(collector.flush_loop())
-        try:
-            await conn.wait_until_done()
-        finally:
-            flush_task.cancel()
+        prev_readings: dict[str, Any] = {}
+
+        while True:
+            readings = await device.read_all()
+
+            if not readings:
+                logger.warning("No data read — retrying in %ds", flush_interval)
+                await asyncio.sleep(flush_interval)
+                continue
+
+            # Only flush if something changed
+            if readings != prev_readings:
+                snapshot = {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    **readings,
+                }
+                await flush_callback(snapshot)
+                prev_readings = readings.copy()
+                logger.info("Flushed %d data points", len(readings))
+            else:
+                logger.debug("No changes — skipping flush")
+
+            await asyncio.sleep(flush_interval)
+
+    finally:
+        await transport.close()
