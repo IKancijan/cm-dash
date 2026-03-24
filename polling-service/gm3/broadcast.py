@@ -40,7 +40,7 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     13: ("firmware_date", "str", "info"),
 
     # --- Temperatures (ADCA0-ADCA7 converted to °C) ---
-    # 999.0 = sensor not connected (filtered out)
+    # 999.0 = sensor not connected (filtered out automatically)
     # Field names match cm-dash-web DeviceSnapshot interface
     31: ("water_heater_temp", "float", "sensor"),      # DHW / CWU (ADCA0)
     32: ("upper_buffer_temp", "float", "sensor"),       # Buffer tank upper (ADCA1)
@@ -49,15 +49,16 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     35: ("hp_water_outlet_temp", "float", "sensor"),    # HP water outlet / supply (ADCA4)
     36: ("circuit2_flow_temp", "float", "sensor"),      # Circuit 2 flow (ADCA5)
     37: ("circuit3_flow_temp", "float", "sensor"),      # Circuit 3 flow (ADCA6)
-    38: ("outside_temp", "float", "sensor"),             # Outside / weather (ADCA7)
+    # 38: ADCA7 — usually not connected, outside_temp comes from index 58 instead
     39: ("circuit1_flow_temp", "float", "sensor"),       # Circuit 1 flow (ADCB0)
 
-    # --- Calculated / target temperatures ---
-    51: ("outside_temp_calc", "float", "sensor"),
-    53: ("return_temp_calc", "float", "sensor"),
+    # --- Calculated / target / outside temps ---
+    # Index 51 and 58 both give outside temp — use 58 as primary "outside_temp"
+    # since ADCA7 (index 38) is usually not connected
+    58: ("outside_temp", "float", "sensor"),            # Outside/weather temp
+    53: ("return_temp", "float", "sensor"),             # Return temp (calculated)
     54: ("target_supply_temp", "float", "sensor"),      # Supply setpoint
-    56: ("supply_temp_calc", "float", "sensor"),
-    58: ("outside_temp_weather", "float", "sensor"),
+    56: ("supply_temp", "float", "sensor"),             # Supply temp (calculated)
     82: ("target_room_temp", "float", "sensor"),        # Room/comfort setpoint
 
     # --- Circuit 2 (block 300+) ---
@@ -74,7 +75,7 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1180: ("hp_high_pressure", "word", "sensor"),      # High side pressure kPa
     1181: ("hp_low_pressure", "word", "sensor"),       # Low side pressure kPa
     1205: ("heating_power", "word", "sensor"),          # Electrical power W
-    1206: ("heating_power_2", "word", "sensor"),        # Power reading 2
+    1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
     1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
 
     # --- Network info ---
@@ -162,11 +163,23 @@ class BroadcastReader:
         self._info_sent = False
 
     def snapshot(self) -> dict[str, Any]:
-        """Current sensor state with timestamp."""
+        """Current sensor state with timestamp + derived fields."""
         data = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             **self._sensors,
         }
+
+        # Derive hp1_state from compressor frequency
+        # 0=Off, 1=Heating, 2=Pause, 3=DHW
+        freq = self._sensors.get("hp_compressor_freq", 0)
+        if freq and freq > 0:
+            data["hp1_state"] = 1  # Heating (we can't distinguish DHW yet)
+        else:
+            data["hp1_state"] = 0  # Off
+
+        # Derive heating_pump from compressor state
+        data["heating_pump"] = freq is not None and freq > 0
+
         if not self._info_sent:
             data["device_info"] = self._info.copy()
             self._info_sent = True
