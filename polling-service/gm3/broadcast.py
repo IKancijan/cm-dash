@@ -64,15 +64,18 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     315: ("mixer2_valve_position", "float", "sensor"),
 
     # --- Heat pump operational (only present when compressor is running) ---
-    469: ("heating_power", "word", "sensor"),          # Power in watts
-    518: ("compressor_offset", "float", "sensor"),     # Current offset
+    518: ("compressor_offset", "float", "sensor"),     # Current offset °C
     524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat
-    636: ("hp_discharge_temp", "float", "sensor"),     # Compressor discharge
-    639: ("hp_suction_temp", "float", "sensor"),       # Compressor suction
+    636: ("hp_discharge_temp", "float", "sensor"),     # Compressor discharge temp
+    639: ("hp_suction_temp", "float", "sensor"),       # Compressor suction temp
 
-    # --- Pressures (always present, in kPa) ---
-    1180: ("hp_high_pressure", "word", "sensor"),      # High side kPa
-    1181: ("hp_low_pressure", "word", "sensor"),       # Low side kPa
+    # --- HP metrics (block 1100+, always present) ---
+    1144: ("hp_compressor_freq", "word", "sensor"),    # Compressor frequency Hz (0=off)
+    1180: ("hp_high_pressure", "word", "sensor"),      # High side pressure kPa
+    1181: ("hp_low_pressure", "word", "sensor"),       # Low side pressure kPa
+    1205: ("heating_power", "word", "sensor"),          # Electrical power W
+    1206: ("heating_power_2", "word", "sensor"),        # Power reading 2
+    1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
 
     # --- Network info ---
     329: ("econet_firmware", "str", "info"),
