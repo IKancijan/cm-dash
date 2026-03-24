@@ -63,9 +63,16 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # --- Circuit 2 (block 300+) ---
     315: ("mixer2_valve_position", "float", "sensor"),
 
-    # --- Thermostat temps (if available in later blocks) ---
-    # These will be added once we identify which broadcast indices
-    # correspond to thermostat_temp_circuit1/2
+    # --- Heat pump operational (only present when compressor is running) ---
+    469: ("heating_power", "word", "sensor"),          # Power in watts
+    518: ("compressor_offset", "float", "sensor"),     # Current offset
+    524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat
+    636: ("hp_discharge_temp", "float", "sensor"),     # Compressor discharge
+    639: ("hp_suction_temp", "float", "sensor"),       # Compressor suction
+
+    # --- Pressures (always present, in kPa) ---
+    1180: ("hp_high_pressure", "word", "sensor"),      # High side kPa
+    1181: ("hp_low_pressure", "word", "sensor"),       # Low side kPa
 
     # --- Network info ---
     329: ("econet_firmware", "str", "info"),
