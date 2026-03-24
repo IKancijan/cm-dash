@@ -1,12 +1,26 @@
 """
 Capture and decode ecoMAX 360i broadcast frames.
 
-The controller continuously broadcasts all parameter values without
-being asked. This script captures those frames and attempts to decode them.
+The controller continuously broadcasts all parameter values in a cycle of
+0x40 (header) + 0xC0 (data) frame pairs, with parameter offsets 0, 100, 200, etc.
+
+Encoding rules (reverse-engineered):
+- Bytes 0xC1 and 0xC2 are VALUE SEPARATORS (not type markers)
+- After a separator, all bytes until the next separator = one value (variable length)
+- Bytes that are NOT 0xC1/0xC2 and appear between separated values = individual
+  1-byte parameters (BOOL/BYTE), one per byte
+- 0xC0 is NOT a separator — it's a regular data byte (appears in IEEE 754 floats)
+
+Value interpretation by length:
+- 1 byte:  BYTE/BOOL (0-255)
+- 2 bytes: WORD (unsigned 16-bit LE)
+- 4 bytes: FLOAT (IEEE 754 LE) or DWORD — show both
+- N bytes with null: null-terminated STRING
+- Other:   RAW hex
 
 Usage:
     python capture_broadcast.py
-    python capture_broadcast.py --port /dev/ttyUSB0 --cycles 3
+    python capture_broadcast.py --port /dev/ttyUSB0 --cycles 2
 """
 
 import argparse
@@ -24,78 +38,83 @@ logging.basicConfig(
 )
 logger = logging.getLogger("capture")
 
-# Known value type markers from the broadcast data
-# 0xC1 = 4-byte value (LONG_INT or DWORD)
-# 0xC2 = 2-byte value (INT or WORD)
-# 0xC0 = special/string
 
+def parse_broadcast_values(data: bytes) -> list[tuple[str, int, str]]:
+    """Parse a 0xC0 broadcast payload into (separator, param_index, display_string) tuples.
 
-def decode_broadcast_payload(data: bytes, base_offset: int) -> dict:
-    """Attempt to decode a 0xC0 broadcast payload.
-
-    The payload starts with 3 bytes: [0x64, offset_lo, offset_hi]
-    followed by a sequence of typed values.
+    Returns a list of (marker, index, formatted_value) for each parameter found.
     """
     if len(data) < 3:
-        return {}
+        return []
 
-    readings = {}
-    marker = data[0]  # usually 0x64 (100 decimal)
-    offset = struct.unpack("<H", data[1:3])[0]
-
+    results = []
+    # Header: marker_byte(1) + offset(2 LE)
+    base_offset = struct.unpack("<H", data[1:3])[0]
     pos = 3
     param_idx = base_offset
-    values = []
 
     while pos < len(data):
-        type_byte = data[pos]
-        pos += 1
+        byte = data[pos]
 
-        if type_byte == 0xC2:
-            # 2-byte value (WORD / INT)
-            if pos + 2 > len(data):
-                break
-            val = struct.unpack("<H", data[pos : pos + 2])[0]
-            values.append(("WORD", param_idx, val))
-            pos += 2
-            param_idx += 1
+        if byte in (0xC1, 0xC2):
+            # Separator: collect all bytes until next separator
+            marker = "c1" if byte == 0xC1 else "c2"
+            pos += 1
+            value_start = pos
 
-        elif type_byte == 0xC1:
-            # 4-byte value (DWORD / LONG_INT)
-            if pos + 4 > len(data):
-                break
-            # Try both int and float interpretations
-            val_int = struct.unpack("<I", data[pos : pos + 4])[0]
-            val_float = struct.unpack("<f", data[pos : pos + 4])[0]
-            values.append(("DWORD", param_idx, val_int, val_float))
-            pos += 4
-            param_idx += 1
+            # Read until next c1/c2 or end of data
+            while pos < len(data) and data[pos] not in (0xC1, 0xC2):
+                pos += 1
 
-        elif type_byte == 0xC0:
-            # String (null-terminated) or special
-            end = data.find(b"\x00", pos)
-            if end == -1:
-                # Take remaining as raw
-                raw = data[pos:]
-                values.append(("RAW", param_idx, raw.hex()))
-                break
-            else:
-                s = data[pos:end].decode("latin-1", errors="replace")
-                values.append(("STR", param_idx, s))
-                pos = end + 1
-                param_idx += 1
-
-        elif type_byte in (0x00, 0x01):
-            # Possible boolean or inline byte
-            values.append(("BOOL", param_idx, type_byte))
+            value_bytes = data[value_start:pos]
+            display = format_value(value_bytes)
+            results.append((marker, param_idx, display))
             param_idx += 1
 
         else:
-            # Unknown — try to continue, treat as single byte value
-            values.append(("BYTE?", param_idx, type_byte))
+            # Bare byte: individual BYTE/BOOL parameter
+            results.append(("  ", param_idx, f"BYTE  {byte:3d}  (0x{byte:02X})"))
             param_idx += 1
+            pos += 1
 
-    return values
+    return results
+
+
+def format_value(raw: bytes) -> str:
+    """Format a raw value with all plausible interpretations."""
+    n = len(raw)
+
+    if n == 0:
+        return "EMPTY"
+
+    if n == 1:
+        v = raw[0]
+        return f"BYTE  {v:3d}  (0x{v:02X})"
+
+    # Check for null-terminated string (has null byte, and bytes before it are printable)
+    null_pos = raw.find(b"\x00")
+    if null_pos > 0:
+        before_null = raw[:null_pos]
+        if all(0x20 <= b < 0x7F for b in before_null):
+            s = before_null.decode("ascii")
+            return f'STR   "{s}"'
+
+    if n == 2:
+        word = struct.unpack("<H", raw)[0]
+        sword = struct.unpack("<h", raw)[0]
+        return f"WORD  {word:5d}  (signed: {sword})"
+
+    if n == 4:
+        dword = struct.unpack("<I", raw)[0]
+        fval = struct.unpack("<f", raw)[0]
+        # Show float if it looks reasonable (not NaN, not huge)
+        if -1000 < fval < 10000 and fval == fval:  # fval == fval filters NaN
+            return f"FLOAT {fval:10.2f}  (raw: 0x{dword:08X})"
+        else:
+            return f"DWORD {dword:10d}  (0x{dword:08X})"
+
+    # Longer values: show hex
+    return f"RAW   [{n}B] {raw.hex()}"
 
 
 async def capture(port: str, baudrate: int, cycles: int):
@@ -108,48 +127,35 @@ async def capture(port: str, baudrate: int, cycles: int):
 
         cycle_count = 0
         last_offset = -1
+        current_offset = 0
 
         while cycle_count < cycles:
             frame = await transport.read_frame(timeout=5.0)
             if not frame:
-                print("  (timeout)")
+                print("  (timeout — no data)")
                 continue
 
             if frame.cmd == 0x40:
-                # Header/announcement frame
+                # Header frame — extract offset for next data frame
                 if len(frame.data) >= 3:
-                    offset = struct.unpack("<H", frame.data[1:3])[0]
-                    if offset == 0 and last_offset > 0:
+                    current_offset = struct.unpack("<H", frame.data[1:3])[0]
+
+                    if current_offset == 0 and last_offset > 0:
                         cycle_count += 1
                         if cycle_count >= cycles:
                             break
-                        print(f"\n{'='*60}")
-                        print(f"NEW CYCLE #{cycle_count + 1}")
-                        print(f"{'='*60}")
-                    last_offset = offset
-                    print(f"\n--- Block offset={offset} ---")
+                        print(f"\n{'=' * 70}")
+                        print(f" NEW CYCLE #{cycle_count + 1}")
+                        print(f"{'=' * 70}")
+
+                    last_offset = current_offset
+                    print(f"\n--- Block offset={current_offset} ---")
 
             elif frame.cmd == 0xC0:
-                # Data payload
-                if len(frame.data) >= 3:
-                    base_offset = struct.unpack("<H", frame.data[1:3])[0]
-                    values = decode_broadcast_payload(frame.data, base_offset)
-                    for v in values:
-                        if v[0] == "STR":
-                            print(f"  [{v[1]:4d}] {v[0]:6s} = \"{v[2]}\"")
-                        elif v[0] == "DWORD":
-                            # Show float if it looks like a reasonable temperature
-                            f_val = v[3]
-                            if -100 < f_val < 1000 and f_val != 0:
-                                print(f"  [{v[1]:4d}] {v[0]:6s} = {v[2]:10d}  (float: {f_val:.2f})")
-                            else:
-                                print(f"  [{v[1]:4d}] {v[0]:6s} = {v[2]:10d}")
-                        elif v[0] == "WORD":
-                            print(f"  [{v[1]:4d}] {v[0]:6s} = {v[2]:5d}")
-                        elif v[0] == "BOOL":
-                            print(f"  [{v[1]:4d}] {v[0]:6s} = {v[2]}")
-                        else:
-                            print(f"  [{v[1]:4d}] {v[0]:6s} = {v[2]}")
+                # Data frame — parse values
+                values = parse_broadcast_values(frame.data)
+                for marker, idx, display in values:
+                    print(f"  [{idx:4d}] ({marker}) {display}")
 
     finally:
         await transport.close()
@@ -159,7 +165,7 @@ def main():
     parser = argparse.ArgumentParser(description="Capture ecoMAX 360i broadcasts")
     parser.add_argument("--port", default="/dev/ttyUSB0")
     parser.add_argument("--baudrate", type=int, default=115200)
-    parser.add_argument("--cycles", type=int, default=1, help="Number of full cycles to capture")
+    parser.add_argument("--cycles", type=int, default=1, help="Full cycles to capture")
     args = parser.parse_args()
 
     try:
