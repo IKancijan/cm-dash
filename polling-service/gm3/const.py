@@ -19,11 +19,16 @@ RESP_READ = 0x82
 RESP_PING = 0x89
 RESP_READ_VAL = 0xC3
 
+# Broadcast frame commands
+CMD_BROADCAST_HEADER = 0x40
+CMD_BROADCAST_DATA = 0xC0
+
 # Default addresses
 ADDR_BOILER = 1
 ADDR_MIXER = 32
 ADDR_PANEL = 0
 ADDR_THERMOSTAT = 100
+ADDR_PI = 200  # Our address — must differ from any real panel
 
 # Data type IDs
 TYPE_SHORT_INT = 1   # signed byte

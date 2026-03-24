@@ -50,6 +50,7 @@ def get_config() -> dict:
         "flush_interval": int(os.getenv("FLUSH_INTERVAL", "10")),
         "firebase_credentials": os.getenv("FIREBASE_CREDENTIALS_PATH", ""),
         "device_map": os.getenv("DEVICE_MAP_PATH", "device_map.json"),
+        "src_address": int(os.getenv("SRC_ADDRESS", "200")),
     }
 
 
@@ -70,6 +71,7 @@ async def run(config: dict, use_firebase: bool = True) -> None:
         flush_callback=flush_callback,
         flush_interval=config["flush_interval"],
         device_map_path=config["device_map"],
+        src_address=config["src_address"],
     )
 
 

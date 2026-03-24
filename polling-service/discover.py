@@ -4,6 +4,8 @@ Auto-discovery — scan the ecoMAX 360i for all available parameters.
 Run this ONCE when setting up a new device to generate device_map.json.
 That file is then used by the polling service to know which parameters to read.
 
+Requires PING registration with a unique src address (default: 200).
+
 Usage:
     python discover.py                          # Scan and save to device_map.json
     python discover.py --port /dev/ttyUSB0      # Specify serial port
@@ -17,6 +19,7 @@ import json
 import logging
 import sys
 
+from gm3.const import ADDR_BOILER, ADDR_PI
 from gm3.transport import GM3SerialTransport
 from gm3.device import GM3Device
 
@@ -28,20 +31,19 @@ logging.basicConfig(
 logger = logging.getLogger("discover")
 
 
-async def run_discovery(port: str, baudrate: int, output: str, max_index: int):
+async def run_discovery(port: str, baudrate: int, output: str, max_index: int, src: int):
     transport = GM3SerialTransport(port, baudrate)
     await transport.connect()
 
     try:
-        device = GM3Device(transport)
+        device = GM3Device(transport, dest=ADDR_BOILER, src=src)
 
-        # Ping first
-        logger.info("Pinging controller...")
-        if not await device.ping(timeout=5.0):
-            logger.error("No response from controller. Check wiring and baudrate.")
+        logger.info("Registering with controller (src=%d)...", src)
+        if not await device.register(timeout=10.0):
+            logger.error("Failed to register. Check wiring and baudrate.")
             return
 
-        logger.info("Controller responded. Starting parameter scan...")
+        logger.info("Starting parameter scan...")
         params = await device.discover(max_index=max_index)
 
         if not params:
@@ -51,7 +53,12 @@ async def run_discovery(port: str, baudrate: int, output: str, max_index: int):
         # Build device map
         device_map = {}
         for p in params:
-            device_map[p.slug] = {
+            # Handle duplicate slugs by appending param ID
+            slug = p.slug if p.slug else f"param_{p.id}"
+            if slug in device_map:
+                slug = f"{slug}_{p.id}"
+
+            device_map[slug] = {
                 "id": p.id,
                 "name_orig": p.name,
                 "type": p.type_name,
@@ -65,25 +72,13 @@ async def run_discovery(port: str, baudrate: int, output: str, max_index: int):
         with open(output, "w") as f:
             json.dump(device_map, f, indent=2, ensure_ascii=False)
 
-        logger.info("Saved %d parameters to %s", len(device_map), output)
-
-        # Print summary
         readable = sum(1 for p in params if p.readable)
         writable = sum(1 for p in params if p.writable)
-        print(f"\n{'=' * 60}")
-        print(f"Discovery complete: {len(params)} parameters")
+        logger.info("Saved %d parameters to %s", len(device_map), output)
+        print(f"\nDiscovery complete: {len(params)} parameters")
         print(f"  Readable: {readable}")
         print(f"  Writable: {writable}")
         print(f"  Saved to: {output}")
-        print(f"{'=' * 60}\n")
-
-        # Print first 20 as a preview
-        print("First 20 parameters:")
-        for p in params[:20]:
-            rw = "RW" if p.writable else "R "
-            print(f"  [{p.id:4d}] {rw} {p.name:<40s} {p.unit:<6s} ({p.type_name})")
-        if len(params) > 20:
-            print(f"  ... and {len(params) - 20} more (see {output})")
 
     finally:
         await transport.close()
@@ -94,11 +89,12 @@ def main():
     parser.add_argument("--port", default="/dev/ttyUSB0", help="Serial port")
     parser.add_argument("--baudrate", type=int, default=115200, help="Baudrate")
     parser.add_argument("--output", default="device_map.json", help="Output file")
-    parser.add_argument("--max-index", type=int, default=1500, help="Max param index to scan")
+    parser.add_argument("--max-index", type=int, default=1500, help="Max param index")
+    parser.add_argument("--src", type=int, default=ADDR_PI, help="Our address on the bus")
     args = parser.parse_args()
 
     try:
-        asyncio.run(run_discovery(args.port, args.baudrate, args.output, args.max_index))
+        asyncio.run(run_discovery(args.port, args.baudrate, args.output, args.max_index, args.src))
     except KeyboardInterrupt:
         print("\nStopped.")
         sys.exit(0)

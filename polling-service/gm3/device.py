@@ -9,12 +9,14 @@ from typing import Any, Optional
 
 from .const import (
     ADDR_BOILER,
-    ADDR_THERMOSTAT,
+    ADDR_PI,
+    CMD_BROADCAST_DATA,
+    CMD_BROADCAST_HEADER,
     CMD_PING,
     CMD_READ_VAL,
     CMD_SCAN,
     CMD_WRITE_FORCE,
-    RESP_READ,
+    RESP_PING,
     RESP_READ_VAL,
     RESP_SCAN,
     TYPE_MAP,
@@ -28,32 +30,25 @@ logger = logging.getLogger(__name__)
 class GM3Device:
     """Interface to an ecoMAX 360i controller over RS-485.
 
-    Provides methods to:
-    - Ping the controller
-    - Discover all parameters (auto-discovery scan)
-    - Read parameter values by slug name
-    - Write parameter values
-    - Read all mapped parameters in one batch
+    The controller requires a PING handshake to register before it responds
+    to SCAN/READ/WRITE commands. Use src address != any real panel (default: 200).
     """
 
     def __init__(
         self,
         transport: GM3SerialTransport,
         dest: int = ADDR_BOILER,
-        src: int = ADDR_THERMOSTAT,
+        src: int = ADDR_PI,
     ):
         self.transport = transport
         self.dest = dest
         self.src = src
-        self._session_id = 0
+        self._registered = False
         self._params: dict[str, GM3Parameter] = {}
         self._param_by_id: dict[int, GM3Parameter] = {}
 
     def load_device_map(self, path: str | Path) -> int:
-        """Load parameter definitions from a device_map.json file.
-
-        Returns the number of parameters loaded.
-        """
+        """Load parameter definitions from a device_map.json file."""
         path = Path(path)
         with open(path) as f:
             raw = json.load(f)
@@ -84,41 +79,76 @@ class GM3Device:
 
     @property
     def parameters(self) -> dict[str, GM3Parameter]:
-        """All loaded parameter definitions."""
         return self._params
 
-    async def ping(self, timeout: float = 5.0) -> bool:
-        """Send a ping and wait for response. Returns True if controller responds."""
-        frame = GM3Frame(dest=self.dest, src=self.src, cmd=CMD_PING, data=b"")
+    async def _read_response(self, expected_cmd: int, timeout: float = 3.0) -> Optional[GM3Frame]:
+        """Read frames, skipping broadcasts, until we get the expected response or timeout."""
+        deadline = asyncio.get_event_loop().time() + timeout
+        while True:
+            remaining = deadline - asyncio.get_event_loop().time()
+            if remaining <= 0:
+                return None
+            frame = await self.transport.read_frame(timeout=min(remaining, 1.0))
+            if not frame:
+                continue
+            # Skip broadcasts and our own echoes
+            if frame.cmd in (CMD_BROADCAST_HEADER, CMD_BROADCAST_DATA):
+                continue
+            if frame.cmd == CMD_PING and frame.src == self.src:
+                continue  # our own ping echo
+            if frame.cmd == expected_cmd:
+                return frame
+            # Return any non-broadcast response
+            if frame.src == self.dest:
+                return frame
+
+    async def register(self, timeout: float = 5.0) -> bool:
+        """Register with the controller via PING handshake.
+
+        Must be called before SCAN/READ/WRITE commands will work.
+        """
+        # Drain any pending data first
+        for _ in range(6):
+            await self.transport.read_frame(timeout=0.3)
+
+        frame = GM3Frame(dest=self.dest, src=self.src, cmd=CMD_PING)
         await self.transport.send_frame(frame)
 
-        resp = await self.transport.read_frame(timeout=timeout)
-        if resp and resp.cmd == (CMD_PING | 0x80):
-            logger.info("Ping OK from device %d", resp.src)
+        resp = await self._read_response(RESP_PING, timeout=timeout)
+        if resp:
+            logger.info("Registered with controller (src=%d)", self.src)
+            self._registered = True
             return True
-        logger.warning("Ping timeout")
+
+        logger.error("Registration failed — no PING response")
         return False
+
+    async def _ensure_registered(self) -> bool:
+        if not self._registered:
+            return await self.register()
+        return True
 
     async def read_value(
         self, slug: str, retries: int = 3, timeout: float = 3.0
     ) -> Optional[Any]:
         """Read a single parameter value by slug name."""
+        if not await self._ensure_registered():
+            return None
+
         param = self._params.get(slug)
         if not param:
             logger.warning("Unknown parameter: %s", slug)
             return None
 
         for attempt in range(retries):
-            self._session_id = (self._session_id + 1) & 0xFFFF
             payload = struct.pack("<BH", 0x01, param.id)
             frame = GM3Frame(
                 dest=self.dest, src=self.src, cmd=CMD_READ_VAL, data=payload
             )
             await self.transport.send_frame(frame)
 
-            resp = await self.transport.read_frame(timeout=timeout)
-            if resp and resp.cmd == RESP_READ_VAL and len(resp.data) > 3:
-                # Response: status(1) + param_id(2) + value(N)
+            resp = await self._read_response(RESP_READ_VAL, timeout=timeout)
+            if resp and len(resp.data) > 3:
                 resp_id = struct.unpack("<H", resp.data[1:3])[0]
                 if resp_id == param.id:
                     raw_value = resp.data[3:]
@@ -130,6 +160,31 @@ class GM3Device:
         logger.warning("Failed to read %s after %d retries", slug, retries)
         return None
 
+    async def read_value_by_id(
+        self, param_id: int, retries: int = 3, timeout: float = 3.0
+    ) -> Optional[bytes]:
+        """Read a raw value by parameter ID. Returns raw bytes."""
+        if not await self._ensure_registered():
+            return None
+
+        for attempt in range(retries):
+            payload = struct.pack("<BH", 0x01, param_id)
+            frame = GM3Frame(
+                dest=self.dest, src=self.src, cmd=CMD_READ_VAL, data=payload
+            )
+            await self.transport.send_frame(frame)
+
+            resp = await self._read_response(RESP_READ_VAL, timeout=timeout)
+            if resp and len(resp.data) > 3:
+                resp_id = struct.unpack("<H", resp.data[1:3])[0]
+                if resp_id == param_id:
+                    return resp.data[3:]
+
+            if attempt < retries - 1:
+                await asyncio.sleep(0.2 * (attempt + 1))
+
+        return None
+
     async def write_value(
         self,
         slug: str,
@@ -139,6 +194,9 @@ class GM3Device:
         retries: int = 3,
     ) -> bool:
         """Write a value to a parameter. Returns True on success."""
+        if not await self._ensure_registered():
+            return False
+
         param = self._params.get(slug)
         if not param:
             logger.warning("Unknown parameter: %s", slug)
@@ -162,7 +220,6 @@ class GM3Device:
             )
             await self.transport.send_frame(frame)
 
-            # Read back to verify
             await asyncio.sleep(0.3)
             readback = await self.read_value(slug, retries=1, timeout=2.0)
             if readback is not None:
@@ -176,10 +233,10 @@ class GM3Device:
         return False
 
     async def read_all(self, timeout_per_param: float = 2.0) -> dict[str, Any]:
-        """Read all mapped parameters. Returns a dict of slug → value.
+        """Read all mapped parameters. Returns a dict of slug -> value."""
+        if not await self._ensure_registered():
+            return {}
 
-        Skips parameters that fail to read.
-        """
         readings: dict[str, Any] = {}
 
         for slug, param in self._params.items():
@@ -199,11 +256,10 @@ class GM3Device:
         empty_threshold: int = 15,
         timeout: float = 3.0,
     ) -> list[GM3Parameter]:
-        """Scan the controller for all available parameters.
+        """Scan the controller for all available parameters."""
+        if not await self._ensure_registered():
+            return []
 
-        Sends CMD_SCAN in batches. Stops after `empty_threshold` consecutive
-        empty responses. Returns a list of discovered GM3Parameter objects.
-        """
         discovered: list[GM3Parameter] = []
         empty_streak = 0
 
@@ -214,21 +270,18 @@ class GM3Device:
             )
             await self.transport.send_frame(frame)
 
-            resp = await self.transport.read_frame(timeout=timeout)
-            if not resp or resp.cmd != RESP_SCAN:
+            resp = await self._read_response(RESP_SCAN, timeout=timeout)
+            if not resp:
                 empty_streak += 1
                 if empty_streak >= empty_threshold:
                     logger.info("Stopping scan: %d consecutive empty batches", empty_streak)
                     break
                 continue
 
-            # Parse scan response
             params = self._parse_scan_response(resp.data, start_idx)
             if params:
                 empty_streak = 0
                 discovered.extend(params)
-                for p in params:
-                    logger.debug("  [%d] %s (%s) %s", p.id, p.name, p.type_name, p.unit)
             else:
                 empty_streak += 1
                 if empty_streak >= empty_threshold:
@@ -255,14 +308,12 @@ class GM3Device:
             if offset >= len(data):
                 break
 
-            # Name (null-terminated)
             end = data.find(b"\x00", offset)
             if end == -1:
                 break
             name = data[offset:end].decode("latin-1", errors="replace")
             offset = end + 1
 
-            # Unit (null-terminated)
             end = data.find(b"\x00", offset)
             if end == -1:
                 break
@@ -272,11 +323,9 @@ class GM3Device:
             if offset + 2 > len(data):
                 break
 
-            # Exponent (signed byte)
             exponent = struct.unpack("<b", data[offset : offset + 1])[0]
             offset += 1
 
-            # Info byte: bits 0-3 = type, bit 4 = readable, bit 5 = writable
             info = data[offset]
             offset += 1
 
@@ -305,7 +354,6 @@ class GM3Device:
 
     @staticmethod
     def _slugify(name: str) -> str:
-        """Convert a parameter name to a slug (lowercase, underscores)."""
         import re
         slug = name.lower().strip()
         slug = re.sub(r"[^a-z0-9]+", "_", slug)
