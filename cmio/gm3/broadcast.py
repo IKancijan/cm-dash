@@ -169,6 +169,11 @@ class BroadcastReader:
         self.history_interval = history_interval
         self._sensors: dict[str, Any] = {}
 
+        # Block tracking: detect structure changes between cycles
+        self._prev_block_sizes: dict[int, int] = {}
+        self._cycle_block_sizes: dict[int, int] = {}
+        self._cycle_raw: list[tuple[int, bytes]] = []  # all (idx, raw) for current cycle
+
     def snapshot(self) -> dict[str, Any]:
         """Current sensor state with timestamp + derived fields.
 
@@ -193,30 +198,77 @@ class BroadcastReader:
 
         return data
 
-    def _process_data_frame(self, data: bytes) -> None:
-        """Decode a 0xC0 frame and update internal values."""
+    def _collect_data_frame(self, data: bytes) -> None:
+        """Parse a 0xC0 frame and buffer raw values for end-of-cycle processing."""
+        if len(data) < 3:
+            return
+        offset = struct.unpack("<H", data[1:3])[0]
         raw_values = parse_broadcast_payload(data)
+        self._cycle_block_sizes[offset] = len(raw_values)
+        self._cycle_raw.extend(raw_values)
 
-        for idx, raw in raw_values:
+    def _process_cycle(self) -> None:
+        """Process a complete broadcast cycle: invalidate changed blocks, update sensors."""
+
+        # Find blocks that changed size or disappeared
+        changed_blocks: set[int] = set()
+
+        if self._prev_block_sizes:
+            # Blocks that disappeared
+            for offset in self._prev_block_sizes:
+                if offset not in self._cycle_block_sizes:
+                    changed_blocks.add(offset)
+
+            # Blocks that changed size
+            for offset, size in self._cycle_block_sizes.items():
+                prev_size = self._prev_block_sizes.get(offset)
+                if prev_size is not None and prev_size != size:
+                    changed_blocks.add(offset)
+
+        # Invalidate sensors from changed/disappeared blocks
+        if changed_blocks:
+            invalidated = []
+            for idx, (name, _, cat) in BROADCAST_MAP.items():
+                if cat == "info":
+                    continue
+                block_offset = (idx // 100) * 100
+                if block_offset in changed_blocks and name in self._sensors:
+                    del self._sensors[name]
+                    invalidated.append(name)
+
+            if invalidated:
+                logger.warning(
+                    "Block structure changed (blocks %s), invalidated: %s",
+                    sorted(changed_blocks),
+                    invalidated,
+                )
+
+        # Now apply this cycle's values
+        for idx, raw in self._cycle_raw:
             mapping = BROADCAST_MAP.get(idx)
             if not mapping:
                 continue
 
             name, vtype, category = mapping
-            value = decode_value(raw, vtype)
+            if category == "info":
+                continue
 
+            value = decode_value(raw, vtype)
             if value is None:
                 continue
 
             # Filter not-connected temp sensors
             if vtype == "float" and value == TEMP_NOT_CONNECTED:
-                continue
-
-            # Info fields are handled by register.py, not the live reader
-            if category == "info":
+                # Remove from sensors if it was previously connected
+                self._sensors.pop(name, None)
                 continue
 
             self._sensors[name] = value
+
+        # Save block sizes for next cycle comparison
+        self._prev_block_sizes = self._cycle_block_sizes.copy()
+        self._cycle_block_sizes = {}
+        self._cycle_raw = []
 
     async def run(self) -> None:
         """Main loop: event-driven push on change with heartbeat."""
@@ -245,12 +297,18 @@ class BroadcastReader:
                 last_offset = offset
 
             elif frame.cmd == CMD_BROADCAST_DATA:
-                self._process_data_frame(frame.data)
+                self._collect_data_frame(frame.data)
 
-            if not cycle_complete or not self._sensors:
+            if not cycle_complete:
                 continue
 
-            # Cycle complete — decide whether to push
+            # Cycle complete — process all buffered data
+            self._process_cycle()
+
+            if not self._sensors:
+                continue
+
+            # Decide whether to push
             now = asyncio.get_event_loop().time()
             changed = self._sensors != prev_sensors
             min_ok = (now - last_push) >= self.MIN_INTERVAL
