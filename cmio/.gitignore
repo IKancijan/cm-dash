@@ -1,6 +1,5 @@
 .env
 firebase-credentials.json
-device_map.json
 __pycache__/
 *.pyc
 venv/

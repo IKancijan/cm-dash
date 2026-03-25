@@ -16,7 +16,16 @@
       "WebSearch",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:pyplumio.denpa.pro)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(git status:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(gh repo:*)",
+      "Bash(gh api:*)",
+      "Bash(python3 -c \"import json,sys; data=json.load\\(sys.stdin\\); [print\\(n[''''path'''']\\) for n in data.get\\(''''tree'''',[]\\)]\")",
+      "Bash(git mv:*)",
+      "Bash(git reset:*)"
     ]
   }
 }
