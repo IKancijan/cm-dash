@@ -255,14 +255,12 @@ def write_to_firestore(
     device_ref = db.collection("devices").document(device_id)
 
     doc = {
-        "info": {
-            "device_id": device_id,
-            "registered_at": datetime.now(timezone.utc).isoformat(),
-            "ecosystem": ecosystem,
-        },
+        "device_id": device_id,
+        "registered_at": datetime.now(timezone.utc).isoformat(),
+        "ecosystem": ecosystem,
     }
 
-    device_ref.set(doc, merge=True)
+    device_ref.set(doc)
     logger.info("Registered device %s in Firestore", device_id)
 
 
