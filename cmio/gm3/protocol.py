@@ -1,4 +1,4 @@
-"""GM3 protocol — frame encoding/decoding and CRC for ecoMAX 360i controllers."""
+"""GM3 protocol — frame encoding/decoding and CRC for CMCU controllers."""
 
 import struct
 from dataclasses import dataclass, field
@@ -77,7 +77,7 @@ class GM3Frame:
 
 @dataclass
 class GM3Parameter:
-    """A discovered parameter from the ecoMAX controller."""
+    """A discovered parameter from the CMCU controller."""
 
     id: int = 0
     name: str = ""

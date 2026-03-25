@@ -1,4 +1,4 @@
-"""GM3 device — high-level read/write interface for ecoMAX 360i controllers."""
+"""GM3 device — high-level read/write interface for CMCU controllers."""
 
 import asyncio
 import json
@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 class GM3Device:
-    """Interface to an ecoMAX 360i controller over RS-485.
+    """Interface to a CMCU controller over RS-485.
 
     The controller requires a PING handshake to register before it responds
     to SCAN/READ/WRITE commands. Use src address != any real panel (default: 200).

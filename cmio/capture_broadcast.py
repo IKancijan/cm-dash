@@ -1,5 +1,5 @@
 """
-Capture and decode ecoMAX 360i broadcast frames.
+Capture and decode CMCU broadcast frames.
 
 The controller continuously broadcasts all parameter values in a cycle of
 0x40 (header) + 0xC0 (data) frame pairs, with parameter offsets 0, 100, 200, etc.
@@ -162,7 +162,7 @@ async def capture(port: str, baudrate: int, cycles: int):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Capture ecoMAX 360i broadcasts")
+    parser = argparse.ArgumentParser(description="Capture CMCU broadcasts")
     parser.add_argument("--port", default="/dev/ttyUSB0")
     parser.add_argument("--baudrate", type=int, default=115200)
     parser.add_argument("--cycles", type=int, default=1, help="Full cycles to capture")

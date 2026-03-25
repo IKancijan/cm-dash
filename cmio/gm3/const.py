@@ -1,4 +1,4 @@
-"""GM3 protocol constants for Plum ecoMAX 360i controllers."""
+"""GM3 protocol constants for CMCU (Centrometal Control Unit) controllers."""
 
 # Frame delimiters
 FRAME_START = 0x68

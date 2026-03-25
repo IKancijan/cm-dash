@@ -85,7 +85,7 @@ async def run_discovery(port: str, baudrate: int, output: str, max_index: int, s
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ecoMAX 360i Parameter Discovery")
+    parser = argparse.ArgumentParser(description="CMCU Parameter Discovery")
     parser.add_argument("--port", default="/dev/ttyUSB0", help="Serial port")
     parser.add_argument("--baudrate", type=int, default=115200, help="Baudrate")
     parser.add_argument("--output", default="device_map.json", help="Output file")
