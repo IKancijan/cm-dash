@@ -80,17 +80,17 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1205: ("heating_power", "word", "sensor"),          # Power W
     1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
 
-    # --- HP module temperatures (block 1100+, INT = °C × 10) ---
+    # --- HP module temperatures (block 1100+, raw INT = whole °C) ---
     # These come from the heat pump module's own sensors
-    1150: ("hp_t3_temp", "int10", "sensor"),            # mod_t3_temperature — evaporator temp
-    1151: ("hp_t4_temp", "int10", "sensor"),            # mod_t4_temperature — condenser temp
-    1152: ("hp_discharge_temp", "int10", "sensor"),     # mod_discharge_temperature — compressor discharge
-    1153: ("hp_water_inlet_temp_mod", "int10", "sensor"),  # mod_water_inlet_temp
-    1154: ("hp_water_outlet_temp_mod", "int10", "sensor"), # mod_water_outlet_temp
-    1155: ("hp_tb1_temp", "int10", "sensor"),           # mod_tb1_temp
-    1156: ("hp_tb2_temp", "int10", "sensor"),           # mod_tb2_temp
-    1157: ("hp_fins_temp", "int10", "sensor"),          # mod_fins_surface_temperature — evaporator fins
-    1182: ("hp_suction_temp", "int10", "sensor"),       # mod_sanction_temperature (suction)
+    1150: ("hp_t3_temp", "word", "sensor"),             # mod_t3_temperature — evaporator temp
+    1151: ("hp_t4_temp", "word", "sensor"),             # mod_t4_temperature — condenser temp
+    1152: ("hp_discharge_temp", "word", "sensor"),      # mod_discharge_temperature — compressor discharge
+    1153: ("hp_water_inlet_temp_mod", "word", "sensor"),  # mod_water_inlet_temp
+    1154: ("hp_water_outlet_temp_mod", "word", "sensor"), # mod_water_outlet_temp
+    1155: ("hp_tb1_temp", "word", "sensor"),            # mod_tb1_temp
+    1156: ("hp_tb2_temp", "word", "sensor"),            # mod_tb2_temp
+    1157: ("hp_fins_temp", "word", "sensor"),           # mod_fins_surface_temperature — evaporator fins
+    1182: ("hp_suction_temp", "word", "sensor"),        # mod_sanction_temperature (suction)
 
     # --- Network info ---
     329: ("econet_firmware", "str", "info"),
