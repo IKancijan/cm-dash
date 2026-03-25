@@ -70,9 +70,6 @@ ECOSYSTEM_PARAMS = {
     "module_b_c_available": (392, 4),  # BYTE — available expansion devices
 }
 
-# Thermostat params: address 100-131 → param IDs 524-555
-THERMOSTAT_BASE_ADDR = 100
-THERMOSTAT_BASE_PARAM = 524
 
 
 async def read_param(
@@ -230,18 +227,8 @@ async def collect_all(
         if ADDR_BOILER in bus_devices and extra:
             bus_devices[ADDR_BOILER].update(extra)
 
-        # Read thermostat temps for detected panels
-        logger.info("Phase 4: Reading thermostat data for panels...")
-        for addr, device in list(bus_devices.items()):
-            if device.get("type") != "panel":
-                continue
-            if THERMOSTAT_BASE_ADDR <= addr <= THERMOSTAT_BASE_ADDR + 31:
-                param_id = THERMOSTAT_BASE_PARAM + (addr - THERMOSTAT_BASE_ADDR)
-                temp = await read_param(transport, src_address, param_id, 7)  # FLOAT
-                if temp is not None:
-                    device["thermostat_temp"] = temp
-                    device["thermostat_param_id"] = param_id
-                    logger.info("  Panel %d thermostat temp: %s°C", addr, temp)
+        # Note: panel thermostat temps (THERMOSTAT_100-131) are live data,
+        # not static info — they belong in the broadcast reader, not here.
 
     finally:
         await transport.close()
