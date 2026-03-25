@@ -72,10 +72,11 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
 
     # --- HP metrics (block 1100+, always present) ---
     1144: ("hp_compressor_freq", "word", "sensor"),    # Compressor frequency Hz (0=off)
+    1145: ("hp_current_amps", "word", "sensor"),       # Compressor current A
+    1146: ("hp_valve_step", "word", "sensor"),         # Expansion valve step
     1180: ("hp_high_pressure", "word", "sensor"),      # High side pressure kPa
     1181: ("hp_low_pressure", "word", "sensor"),       # Low side pressure kPa
-    1205: ("heating_power", "word", "sensor"),          # Electrical power W
-    1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
+    1205: ("heating_power", "word", "sensor"),          # Power W
     1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
 
     # --- Network info ---
