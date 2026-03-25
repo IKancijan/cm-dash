@@ -282,9 +282,11 @@ class BroadcastReader:
             if value is None:
                 continue
 
-            # Filter not-connected temp sensors
+            # Filter not-connected sensors
             if vtype == "float" and value == TEMP_NOT_CONNECTED:
-                # Remove from sensors if it was previously connected
+                self._sensors.pop(name, None)
+                continue
+            if vtype == "word" and value in (255, 65535):  # 0xFF / 0xFFFF = not connected
                 self._sensors.pop(name, None)
                 continue
 
