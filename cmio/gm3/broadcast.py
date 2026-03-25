@@ -262,7 +262,8 @@ class BroadcastReader:
                     invalidated,
                 )
 
-        # Now apply this cycle's values
+        # Now apply this cycle's values — but SKIP values from changed blocks
+        # (their indices are unreliable until the structure stabilizes)
         for idx, raw in self._cycle_raw:
             mapping = BROADCAST_MAP.get(idx)
             if not mapping:
@@ -270,6 +271,11 @@ class BroadcastReader:
 
             name, vtype, category = mapping
             if category == "info":
+                continue
+
+            # Skip values from blocks that changed size this cycle
+            block_offset = (idx // 100) * 100
+            if block_offset in changed_blocks:
                 continue
 
             value = decode_value(raw, vtype)
