@@ -53,10 +53,10 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     39: ("circuit1_flow_temp", "float", "sensor"),       # Circuit 1 flow (ADCB0)
 
     # --- Calculated / target temps ---
-    # 58: removed — calculated outside temp, unreliable during compressor on/off transitions
-    53: ("return_temp", "float", "sensor"),             # Return temp (calculated)
+    # 53: removed — return_temp duplicate of circuit2_flow_temp (index 36)
+    # 56: removed — supply_temp duplicate of upper_buffer_temp (index 32)
+    # 58: removed — outside_temp calculated, unreliable during compressor on/off transitions
     54: ("target_supply_temp", "float", "sensor"),      # Supply setpoint
-    56: ("supply_temp", "float", "sensor"),             # Supply temp (calculated)
     82: ("target_room_temp", "float", "sensor"),        # Room/comfort setpoint
 
     # --- Heat pump operational ---
