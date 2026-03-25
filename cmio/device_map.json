@@ -1,0 +1,2382 @@
+{
+  "uid": {
+    "id": 10,
+    "name_orig": "UID",
+    "type": "STRING",
+    "type_id": 12,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "currentschemat": {
+    "id": 19,
+    "name_orig": "currentSchemat",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "tempcwu": {
+    "id": 61,
+    "name_orig": "TempCWU",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempbuforup": {
+    "id": 62,
+    "name_orig": "TempBuforUp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempbufordown": {
+    "id": 63,
+    "name_orig": "TempBuforDown",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempclutch": {
+    "id": 64,
+    "name_orig": "TempClutch",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "temppowgz": {
+    "id": 65,
+    "name_orig": "TempPowGz",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempcircuit2": {
+    "id": 66,
+    "name_orig": "TempCircuit2",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempcircuit3": {
+    "id": 67,
+    "name_orig": "TempCircuit3",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempwthr": {
+    "id": 68,
+    "name_orig": "TempWthr",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempsettings": {
+    "id": 69,
+    "name_orig": "TempSettings",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "tempcircuit4": {
+    "id": 70,
+    "name_orig": "TempCircuit4",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempcircuit5": {
+    "id": 71,
+    "name_orig": "TempCircuit5",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempcircuit6": {
+    "id": 72,
+    "name_orig": "TempCircuit6",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "tempcircuit7": {
+    "id": 73,
+    "name_orig": "TempCircuit7",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "outputs": {
+    "id": 81,
+    "name_orig": "Outputs",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "inputs": {
+    "id": 82,
+    "name_orig": "Inputs",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1_romtempset": {
+    "id": 91,
+    "name_orig": "Circuit1 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit2_romtempset": {
+    "id": 92,
+    "name_orig": "Circuit2 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit3_romtempset": {
+    "id": 93,
+    "name_orig": "Circuit3 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit4_romtempset": {
+    "id": 94,
+    "name_orig": "Circuit4 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit5_romtempset": {
+    "id": 95,
+    "name_orig": "Circuit5 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit6_romtempset": {
+    "id": 96,
+    "name_orig": "Circuit6 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit7_romtempset": {
+    "id": 97,
+    "name_orig": "Circuit7 romTempSet",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "hdwsettings": {
+    "id": 101,
+    "name_orig": "HDWSETTINGS",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "hdwstate": {
+    "id": 102,
+    "name_orig": "HDWSTATE",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "hdwtsetpoint": {
+    "id": 103,
+    "name_orig": "HDWTSetPoint",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "hdwminsettemp": {
+    "id": 107,
+    "name_orig": "HDWMinSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "hdwmaxsettemp": {
+    "id": 108,
+    "name_orig": "HDWMaxSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "hdwtempkeepwarm": {
+    "id": 109,
+    "name_orig": "HDWTempKeepWarm",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "hdwmaxtemphist": {
+    "id": 112,
+    "name_orig": "HDWMaxTempHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "hdwusermode": {
+    "id": 119,
+    "name_orig": "HDWusermode",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "bufortempstarthydraulic": {
+    "id": 190,
+    "name_orig": "BuforTempStartHydraulic",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "bufortempstarthydraulichist": {
+    "id": 191,
+    "name_orig": "BuforTempStartHydraulicHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "buformaxtemp": {
+    "id": 192,
+    "name_orig": "BuforMaxTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "buformaxtemphist": {
+    "id": 193,
+    "name_orig": "BuforMaxTempHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "buforcalcsettemp": {
+    "id": 195,
+    "name_orig": "BuforCalcSetTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "buforcoolingtemp": {
+    "id": 213,
+    "name_orig": "Buforcoolingtemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "bufortempstarthydrauliccooling": {
+    "id": 215,
+    "name_orig": "BuforTempStartHydraulicCooling",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "bufortempstarthydrauliccoolinghist": {
+    "id": 216,
+    "name_orig": "BuforTempStartHydraulicCoolingHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "bufortempkeepingwarm": {
+    "id": 221,
+    "name_orig": "BuforTempKeepingWarm",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1settings": {
+    "id": 231,
+    "name_orig": "Circuit1Settings",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1state": {
+    "id": 232,
+    "name_orig": "Circuit1State",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1workstate": {
+    "id": 236,
+    "name_orig": "Circuit1WorkState",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1calctemp": {
+    "id": 237,
+    "name_orig": "Circuit1CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1comforttemp": {
+    "id": 238,
+    "name_orig": "Circuit1ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1ecotemp": {
+    "id": 239,
+    "name_orig": "Circuit1EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1minsettemprad": {
+    "id": 241,
+    "name_orig": "Circuit1MinSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1maxsettemprad": {
+    "id": 242,
+    "name_orig": "Circuit1MaxSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1maxtempheat": {
+    "id": 243,
+    "name_orig": "Circuit1MaxTempHeat",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1maxtempheathist": {
+    "id": 244,
+    "name_orig": "Circuit1MaxTempHeatHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1mintempfloor": {
+    "id": 271,
+    "name_orig": "Circuit1MinTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1maxtempfloor": {
+    "id": 272,
+    "name_orig": "Circuit1MaxTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1curvefloor": {
+    "id": 274,
+    "name_orig": "Circuit1CurveFloor",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1curveshift": {
+    "id": 275,
+    "name_orig": "Circuit1Curveshift",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1thermostat": {
+    "id": 277,
+    "name_orig": "Circuit1thermostat",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1name": {
+    "id": 278,
+    "name_orig": "Circuit1name",
+    "type": "STRING",
+    "type_id": 12,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1active": {
+    "id": 279,
+    "name_orig": "Circuit1active",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit2settings": {
+    "id": 281,
+    "name_orig": "Circuit2Settings",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2state": {
+    "id": 282,
+    "name_orig": "Circuit2State",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit2workstate": {
+    "id": 286,
+    "name_orig": "Circuit2WorkState",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2calctemp": {
+    "id": 287,
+    "name_orig": "Circuit2CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit2comforttemp": {
+    "id": 288,
+    "name_orig": "Circuit2ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2ecotemp": {
+    "id": 289,
+    "name_orig": "Circuit2EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2minsettemprad": {
+    "id": 291,
+    "name_orig": "Circuit2MinSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2maxsettemprad": {
+    "id": 292,
+    "name_orig": "Circuit2MaxSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2maxtempheat": {
+    "id": 293,
+    "name_orig": "Circuit2MaxTempHeat",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2maxtempheathist": {
+    "id": 294,
+    "name_orig": "Circuit2MaxTempHeatHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2basetemp": {
+    "id": 311,
+    "name_orig": "Circuit2BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2tempreduction": {
+    "id": 312,
+    "name_orig": "Circuit2TempReduction",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mixer2valveposition": {
+    "id": 315,
+    "name_orig": "Mixer2valveposition",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit2minsettempfloor": {
+    "id": 321,
+    "name_orig": "Circuit2MinSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2maxsettempfloor": {
+    "id": 322,
+    "name_orig": "Circuit2MaxSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2curvefloor": {
+    "id": 324,
+    "name_orig": "Circuit2CurveFloor",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2curveshift": {
+    "id": 325,
+    "name_orig": "Circuit2Curveshift",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2thermostattemp": {
+    "id": 327,
+    "name_orig": "Circuit2thermostatTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit2name": {
+    "id": 328,
+    "name_orig": "Circuit2name",
+    "type": "STRING",
+    "type_id": 12,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2active": {
+    "id": 329,
+    "name_orig": "Circuit2active",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit3calctemp": {
+    "id": 337,
+    "name_orig": "Circuit3CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit3comforttemp": {
+    "id": 338,
+    "name_orig": "Circuit3ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3ecotemp": {
+    "id": 339,
+    "name_orig": "Circuit3EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3minsettemp": {
+    "id": 341,
+    "name_orig": "Circuit3MinSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3maxsettemp": {
+    "id": 342,
+    "name_orig": "Circuit3MaxSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3maxtempheat": {
+    "id": 343,
+    "name_orig": "Circuit3MaxTempHeat",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3maxtempheathist": {
+    "id": 344,
+    "name_orig": "Circuit3MaxTempHeatHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "addsorucecriticaltemp": {
+    "id": 356,
+    "name_orig": "AddSoruceCriticalTemp",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "addsorucecriticaltempend": {
+    "id": 357,
+    "name_orig": "AddSoruceCriticalTempEnd",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "addsorucesupporttemp": {
+    "id": 358,
+    "name_orig": "AddSoruceSupportTemp",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "addsorucesupporttempend": {
+    "id": 359,
+    "name_orig": "AddSoruceSupportTempEnd",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3basetemp": {
+    "id": 361,
+    "name_orig": "Circuit3BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3tempreduction": {
+    "id": 362,
+    "name_orig": "Circuit3TempReduction",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3minsettempfloor": {
+    "id": 371,
+    "name_orig": "Circuit3MinSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3maxsettempfloor": {
+    "id": 372,
+    "name_orig": "Circuit3MaxSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "weathertempunlockdelta": {
+    "id": 427,
+    "name_orig": "weatherTempUnlockDelta",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "weathertempenddeltasupp": {
+    "id": 428,
+    "name_orig": "weatherTempEndDeltaSupp",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "sourcetempatstart": {
+    "id": 430,
+    "name_orig": "sourceTempAtStart",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circulationtemp_start": {
+    "id": 433,
+    "name_orig": "CirculationTemp.Start",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circulationhist_temp": {
+    "id": 436,
+    "name_orig": "CirculationHist.Temp.",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcemaintype": {
+    "id": 456,
+    "name_orig": "HeatSourceMainType",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcecoolingmaintemp": {
+    "id": 471,
+    "name_orig": "HeatSourceCoolingMainTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcecoolingaddtemp": {
+    "id": 472,
+    "name_orig": "HeatSourceCoolingAddTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcepresettempsett": {
+    "id": 474,
+    "name_orig": "HeatSourcePresetTempSett",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcepresettempstate": {
+    "id": 475,
+    "name_orig": "HeatSourcePresetTempState",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "heatsourcepresettemp": {
+    "id": 476,
+    "name_orig": "HeatSourcePresetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourceminpresettemp": {
+    "id": 477,
+    "name_orig": "HeatSourceMinPresetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcemaxpresettemp": {
+    "id": 478,
+    "name_orig": "HeatSourceMaxPresetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcecalcpresettemp": {
+    "id": 479,
+    "name_orig": "HeatSourceCalcPresetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "heatsourcetype": {
+    "id": 480,
+    "name_orig": "HeatSourceType",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourcetempinc": {
+    "id": 481,
+    "name_orig": "HeatSourceTempInc",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourceminsupplytemp": {
+    "id": 482,
+    "name_orig": "HeatSourceMinSupplyTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatsourceminsupplyhisttemp": {
+    "id": 483,
+    "name_orig": "HeatSourceMinSupplyHistTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "heatingcooling": {
+    "id": 485,
+    "name_orig": "HeatingCooling",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "currentsourcework": {
+    "id": 486,
+    "name_orig": "currentSourceWork",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "heatsourcetempincbuffer": {
+    "id": 487,
+    "name_orig": "HeatSourceTempIncBuffer",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "detectalarmsettings": {
+    "id": 488,
+    "name_orig": "detectAlarmSettings",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "detectalarmstate": {
+    "id": 489,
+    "name_orig": "detectAlarmState",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "timebeetwenheatingcooling": {
+    "id": 493,
+    "name_orig": "timeBeetwenHeatingCooling",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "currenttimebeetwenheatingcooling": {
+    "id": 494,
+    "name_orig": "CurrenttimeBeetwenHeatingCooling",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "compressorspeed": {
+    "id": 502,
+    "name_orig": "compressorSpeed",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "%",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "compressormintimessett": {
+    "id": 503,
+    "name_orig": "compressorMinTimesSett",
+    "type": "DWORD",
+    "type_id": 6,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "currentoffset": {
+    "id": 504,
+    "name_orig": "currentOffset",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "ahsstarttemp": {
+    "id": 556,
+    "name_orig": "AHSstartTemp",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "ahssettemp": {
+    "id": 557,
+    "name_orig": "AHSSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "highcircuittemp": {
+    "id": 715,
+    "name_orig": "HighCircuitTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "dhwsettemp": {
+    "id": 716,
+    "name_orig": "DHWSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "buffersettemp": {
+    "id": 717,
+    "name_orig": "BufferSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1minsettemp": {
+    "id": 719,
+    "name_orig": "Circuit1MinSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1mixercoolbasetemp": {
+    "id": 739,
+    "name_orig": "Circuit1MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit6calctemp": {
+    "id": 754,
+    "name_orig": "Circuit6CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit6comforttemp": {
+    "id": 755,
+    "name_orig": "Circuit6ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit6ecotemp": {
+    "id": 756,
+    "name_orig": "Circuit6EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit6minsettemprad": {
+    "id": 758,
+    "name_orig": "Circuit6MinSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit6maxsettemprad": {
+    "id": 759,
+    "name_orig": "Circuit6MaxSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit6basetemp": {
+    "id": 783,
+    "name_orig": "Circuit6BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit6mixercoolbasetemp": {
+    "id": 784,
+    "name_orig": "Circuit6MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2basetemp_785": {
+    "id": 785,
+    "name_orig": "Circuit2BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit2mixercoolbasetemp": {
+    "id": 789,
+    "name_orig": "Circuit2MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7calctemp": {
+    "id": 804,
+    "name_orig": "Circuit7CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit7comforttemp": {
+    "id": 805,
+    "name_orig": "Circuit7ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7ecotemp": {
+    "id": 806,
+    "name_orig": "Circuit7EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7minsettemprad": {
+    "id": 808,
+    "name_orig": "Circuit7MinSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7maxsettemprad": {
+    "id": 809,
+    "name_orig": "Circuit7MaxSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7maxtempheat": {
+    "id": 810,
+    "name_orig": "Circuit7MaxTempHeat",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7maxtempheathist": {
+    "id": 811,
+    "name_orig": "Circuit7MaxTempHeatHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7basetemp": {
+    "id": 813,
+    "name_orig": "Circuit7BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7tempreduction": {
+    "id": 814,
+    "name_orig": "Circuit7TempReduction",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7minsettempfloor": {
+    "id": 823,
+    "name_orig": "Circuit7MinSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7maxsettempfloor": {
+    "id": 824,
+    "name_orig": "Circuit7MaxSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7thermostattemp": {
+    "id": 829,
+    "name_orig": "Circuit7thermostatTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit7basetemp_833": {
+    "id": 833,
+    "name_orig": "Circuit7BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit7mixercoolbasetemp": {
+    "id": 834,
+    "name_orig": "Circuit7MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3basetemp_835": {
+    "id": 835,
+    "name_orig": "Circuit3BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit3mixercoolbasetemp": {
+    "id": 839,
+    "name_orig": "Circuit3MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4calctemp": {
+    "id": 945,
+    "name_orig": "Circuit4CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit4comforttemp": {
+    "id": 946,
+    "name_orig": "Circuit4ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4ecotemp": {
+    "id": 947,
+    "name_orig": "Circuit4EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4minsettemprad": {
+    "id": 949,
+    "name_orig": "Circuit4MinSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4maxsettemprad": {
+    "id": 950,
+    "name_orig": "Circuit4MaxSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4maxtempheat": {
+    "id": 951,
+    "name_orig": "Circuit4MaxTempHeat",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4maxtempheathist": {
+    "id": 952,
+    "name_orig": "Circuit4MaxTempHeatHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4basetemp": {
+    "id": 969,
+    "name_orig": "Circuit4BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4tempreduction": {
+    "id": 970,
+    "name_orig": "Circuit4TempReduction",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4minsettempfloor": {
+    "id": 979,
+    "name_orig": "Circuit4MinSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4maxsettempfloor": {
+    "id": 980,
+    "name_orig": "Circuit4MaxSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4thermostattemp": {
+    "id": 985,
+    "name_orig": "Circuit4thermostatTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit4basetemp_989": {
+    "id": 989,
+    "name_orig": "Circuit4BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit4mixercoolbasetemp": {
+    "id": 990,
+    "name_orig": "Circuit4MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5calctemp": {
+    "id": 996,
+    "name_orig": "Circuit5CalcTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit5comforttemp": {
+    "id": 997,
+    "name_orig": "Circuit5ComfortTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5ecotemp": {
+    "id": 998,
+    "name_orig": "Circuit5EcoTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5minsettemprad": {
+    "id": 1000,
+    "name_orig": "Circuit5MinSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5maxsettemprad": {
+    "id": 1001,
+    "name_orig": "Circuit5MaxSetTempRad",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5maxtempheat": {
+    "id": 1002,
+    "name_orig": "Circuit5MaxTempHeat",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5maxtempheathist": {
+    "id": 1003,
+    "name_orig": "Circuit5MaxTempHeatHist",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5basetemp": {
+    "id": 1020,
+    "name_orig": "Circuit5BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5tempreduction": {
+    "id": 1021,
+    "name_orig": "Circuit5TempReduction",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5minsettempfloor": {
+    "id": 1030,
+    "name_orig": "Circuit5MinSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5maxsettempfloor": {
+    "id": 1031,
+    "name_orig": "Circuit5MaxSetTempFloor",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5thermostattemp": {
+    "id": 1036,
+    "name_orig": "Circuit5thermostatTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit5basetemp_1040": {
+    "id": 1040,
+    "name_orig": "Circuit5BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit5mixercoolbasetemp": {
+    "id": 1041,
+    "name_orig": "Circuit5MixerCoolBaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "decreasesettemp": {
+    "id": 1047,
+    "name_orig": "decreaseSetTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "C",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_temperature_settings": {
+    "id": 1057,
+    "name_orig": "MOD_Temperature_settings",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_wire_controller_ta_temperature": {
+    "id": 1077,
+    "name_orig": "MOD_Wire_controller_Ta_temperature",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_cooling_settings_upper_temperature_limit": {
+    "id": 1079,
+    "name_orig": "MOD_Cooling_settings_upper_temperature_limit",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_cooling_settings_lower_temperature_limit": {
+    "id": 1080,
+    "name_orig": "MOD_Cooling_settings_lower_temperature_limit",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_heating_settings_upper_temperature_limit": {
+    "id": 1082,
+    "name_orig": "MOD_Heating_settings_upper_temperature_limit",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_heating_settings_lower_temperature_limit": {
+    "id": 1083,
+    "name_orig": "MOD_Heating_settings_lower_temperature_limit",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_dhw_settings_lower_temperature_limit": {
+    "id": 1085,
+    "name_orig": "MOD_DHW_Settings_lower_temperature_limit",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_dhw_settings_lower_temperature_limit_1086": {
+    "id": 1086,
+    "name_orig": "MOD_DHW_settings_lower_temperature_limit",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_t_di_hightemp": {
+    "id": 1100,
+    "name_orig": "MOD_t_DI_hightemp",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_eco_cool_flow_temp_set": {
+    "id": 1125,
+    "name_orig": "MOD_ECO_Cool_flow_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_eco_cool_room_temp_set": {
+    "id": 1126,
+    "name_orig": "MOD_ECO_cool_room_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_eco_heat_flow_temp_set": {
+    "id": 1127,
+    "name_orig": "MOD_ECO_heat_flow_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_eco_heat_room_temp_set": {
+    "id": 1128,
+    "name_orig": "MOD_ECO_heat_room_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_comfort_cool_flow_temp_set": {
+    "id": 1129,
+    "name_orig": "MOD_Comfort_cool_flow_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_comfort_cool_room_temp_set": {
+    "id": 1130,
+    "name_orig": "MOD_Comfort_cool_room_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_comfort_heat_flow_temp_set": {
+    "id": 1131,
+    "name_orig": "MOD_Comfort_heat_flow_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_comfort_heat_room_temp_set": {
+    "id": 1132,
+    "name_orig": "MOD_Comfort_heat_room_temp_set",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "mod_settings_temp": {
+    "id": 1149,
+    "name_orig": "MOD_Settings_TEMP",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_t3_temperature": {
+    "id": 1150,
+    "name_orig": "MOD_T3_temperature",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_t4_temperature": {
+    "id": 1151,
+    "name_orig": "MOD_T4_temperature",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_discharge_temperature": {
+    "id": 1152,
+    "name_orig": "MOD_discharge_temperature",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_inlet_temp": {
+    "id": 1153,
+    "name_orig": "MOD_water_inlet_temp",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_outlet_temp": {
+    "id": 1154,
+    "name_orig": "MOD_water_outlet_temp",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_tb1_temp": {
+    "id": 1155,
+    "name_orig": "MOD_Tb1_temp",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_tb2_temp": {
+    "id": 1156,
+    "name_orig": "MOD_Tb2_temp",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_fins_surface_temperature": {
+    "id": 1157,
+    "name_orig": "MOD_Fins_surface_temperature",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_sanction_temperature": {
+    "id": 1182,
+    "name_orig": "MOD_Sanction_temperature",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "ro_temperature_settings": {
+    "id": 1186,
+    "name_orig": "RO_Temperature_settings",
+    "type": "WORD",
+    "type_id": 5,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_inlet_temp2": {
+    "id": 1238,
+    "name_orig": "MOD_water_inlet_temp2",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_outlet_temp2": {
+    "id": 1239,
+    "name_orig": "MOD_water_outlet_temp2",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_inlet_temp3": {
+    "id": 1240,
+    "name_orig": "MOD_water_inlet_temp3",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_outlet_temp3": {
+    "id": 1241,
+    "name_orig": "MOD_water_outlet_temp3",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_inlet_temp4": {
+    "id": 1242,
+    "name_orig": "MOD_water_inlet_temp4",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_outlet_temp4": {
+    "id": 1243,
+    "name_orig": "MOD_water_outlet_temp4",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_inlet_temp5": {
+    "id": 1244,
+    "name_orig": "MOD_water_inlet_temp5",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "mod_water_outlet_temp5": {
+    "id": 1245,
+    "name_orig": "MOD_water_outlet_temp5",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "dhwheatertempon": {
+    "id": 1262,
+    "name_orig": "dhwHeaterTempOn",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "dhwheaterweathertempon": {
+    "id": 1263,
+    "name_orig": "dhwHeaterWeatherTempOn",
+    "type": "SHORT_INT",
+    "type_id": 1,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_buffer_temp_stop_1": {
+    "id": 1293,
+    "name_orig": "cascade buffer temp. stop 1",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_buffer_temp_stop_2": {
+    "id": 1294,
+    "name_orig": "cascade buffer temp. stop 2",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_buffer_temp_stop_3": {
+    "id": 1295,
+    "name_orig": "cascade buffer temp. stop 3",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_buffer_temp_stop_4": {
+    "id": 1296,
+    "name_orig": "cascade buffer temp. stop 4",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_buffer_temp_stop_5": {
+    "id": 1297,
+    "name_orig": "cascade buffer temp. stop 5",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_dhw_temp_stop_1": {
+    "id": 1298,
+    "name_orig": "cascade dhw temp. stop 1",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_dhw_temp_stop_2": {
+    "id": 1299,
+    "name_orig": "cascade dhw temp. stop 2",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_dhw_temp_stop_3": {
+    "id": 1300,
+    "name_orig": "cascade dhw temp. stop 3",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_dhw_temp_stop_4": {
+    "id": 1301,
+    "name_orig": "cascade dhw temp. stop 4",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "cascade_dhw_temp_stop_5": {
+    "id": 1302,
+    "name_orig": "cascade dhw temp. stop 5",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "water_inlet_temp_x": {
+    "id": 1363,
+    "name_orig": "water inlet temp x",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "water_outlet_temp_x": {
+    "id": 1364,
+    "name_orig": "water outlet temp x",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "t3_temperature_pump_x": {
+    "id": 1365,
+    "name_orig": "T3 temperature pump x",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "t4_temperature_pump_x": {
+    "id": 1366,
+    "name_orig": "T4 temperature pump x",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "discharge_temperature_pump_x": {
+    "id": 1367,
+    "name_orig": "discharge temperature pump x",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "saturation_temperature_pump_x": {
+    "id": 1368,
+    "name_orig": "Saturation temperature pump x",
+    "type": "INT",
+    "type_id": 2,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  },
+  "circuit1basetemp": {
+    "id": 1387,
+    "name_orig": "Circuit1BaseTemp",
+    "type": "BYTE",
+    "type_id": 4,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": true
+  },
+  "circuit1currenttemp": {
+    "id": 1388,
+    "name_orig": "Circuit1CurrentTemp",
+    "type": "FLOAT",
+    "type_id": 7,
+    "unit": "",
+    "exponent": 0,
+    "readable": true,
+    "writable": false
+  }
+}
