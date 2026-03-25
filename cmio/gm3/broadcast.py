@@ -48,14 +48,12 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     34: ("hp_water_inlet_temp", "float", "sensor"),     # HP water inlet / clutch (ADCA3)
     35: ("hp_water_outlet_temp", "float", "sensor"),    # HP water outlet / supply (ADCA4)
     36: ("circuit2_flow_temp", "float", "sensor"),      # Circuit 2 flow (ADCA5)
-    37: ("circuit3_flow_temp", "float", "sensor"),      # Circuit 3 flow (ADCA6)
-    # 38: ADCA7 — usually not connected, outside_temp comes from index 58 instead
+    37: ("outside_temp", "float", "sensor"),             # Outside temp (ADCA6) — stable, doesn't shift on state change
+    # 38: ADCA7 — not connected
     39: ("circuit1_flow_temp", "float", "sensor"),       # Circuit 1 flow (ADCB0)
 
-    # --- Calculated / target / outside temps ---
-    # Index 51 and 58 both give outside temp — use 58 as primary "outside_temp"
-    # since ADCA7 (index 38) is usually not connected
-    58: ("outside_temp", "float", "sensor"),            # Outside/weather temp
+    # --- Calculated / target temps ---
+    # 58: removed — calculated outside temp, unreliable during compressor on/off transitions
     53: ("return_temp", "float", "sensor"),             # Return temp (calculated)
     54: ("target_supply_temp", "float", "sensor"),      # Supply setpoint
     56: ("supply_temp", "float", "sensor"),             # Supply temp (calculated)
