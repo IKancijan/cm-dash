@@ -85,8 +85,8 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1150: ("hp_t3_temp", "word", "sensor"),             # mod_t3_temperature — evaporator temp
     1151: ("hp_t4_temp", "word", "sensor"),             # mod_t4_temperature — condenser temp
     1152: ("hp_discharge_temp", "word", "sensor"),      # mod_discharge_temperature — compressor discharge
-    1153: ("hp_water_inlet_temp_mod", "word", "sensor"),  # mod_water_inlet_temp
-    1154: ("hp_water_outlet_temp_mod", "word", "sensor"), # mod_water_outlet_temp
+    # 1153: mod_water_inlet_temp — modulation start setting, not a live sensor
+    # 1154: mod_water_outlet_temp — modulation start setting, not a live sensor
     1155: ("hp_tb1_temp", "word", "sensor"),            # mod_tb1_temp
     1156: ("hp_tb2_temp", "word", "sensor"),            # mod_tb2_temp
     1157: ("hp_fins_temp", "word", "sensor"),           # mod_fins_surface_temperature — evaporator fins
