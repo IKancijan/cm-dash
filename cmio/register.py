@@ -1,9 +1,24 @@
 """
-CMIO Register — registers a device in Firestore with its hardware/software info.
+CMIO Register — registers a device in Firestore with its hardware/software info
+and discovers all other devices on the RS-485 bus.
 
 Run this ONCE when setting up a new device (or again after firmware updates).
-Listens to one broadcast cycle to collect device info, then writes it to
-Firestore at devices/{device_id} as a top-level document field "info".
+
+1. Listens to broadcast to collect controller info (firmware, serial, etc.)
+2. Scans the RS-485 bus for panels, thermostats, and other devices
+3. Writes everything to Firestore at devices/{device_id}.info
+
+The "info" field structure:
+    {
+        "firmware_version": "S004.43",
+        "hardware_version": "H2.3.0",
+        ...
+        "registered_at": "...",
+        "device_id": "...",
+        "ecosystem": [
+            {"address": 100, "type": "panel", ...},
+        ]
+    }
 
 Usage:
     python register.py                          # Use DEVICE_ID from .env
@@ -27,8 +42,16 @@ from gm3.broadcast import (
     decode_value,
     parse_broadcast_payload,
 )
-from gm3.const import CMD_BROADCAST_DATA, CMD_BROADCAST_HEADER
+from gm3.const import (
+    ADDR_PI,
+    CMD_BROADCAST_DATA,
+    CMD_BROADCAST_HEADER,
+    CMD_PING,
+    RESP_PING,
+)
+from gm3.protocol import GM3Frame
 from gm3.transport import GM3SerialTransport
+from scan_bus import parse_ping_response
 
 load_dotenv()
 
@@ -40,8 +63,17 @@ logging.basicConfig(
 logger = logging.getLogger("cmio.register")
 
 
-async def collect_device_info(serial_port: str, baudrate: int) -> dict:
-    """Listen to broadcast until we have all info fields, then return them."""
+async def collect_all(
+    serial_port: str,
+    baudrate: int,
+    src_address: int = ADDR_PI,
+) -> tuple[dict, list[dict]]:
+    """Collect device info from broadcast AND scan the bus for other devices.
+
+    Returns (device_info, ecosystem) where:
+    - device_info: controller's firmware/hardware/serial info
+    - ecosystem: list of other devices found on the bus
+    """
     transport = GM3SerialTransport(serial_port, baudrate)
     await transport.connect()
 
@@ -49,14 +81,16 @@ async def collect_device_info(serial_port: str, baudrate: int) -> dict:
     info_keys = {
         name for _, (name, _, cat) in BROADCAST_MAP.items() if cat == "info"
     }
-
-    logger.info("Listening for device info on %s @ %d baud...", serial_port, baudrate)
-
-    cycles = 0
-    last_offset = -1
+    bus_devices: dict[int, dict] = {}
 
     try:
-        while cycles < 5:  # Give it up to 5 cycles to collect all info
+        # Phase 1: Listen to broadcast for controller info + detect panels
+        logger.info("Phase 1: Collecting controller info from broadcast...")
+
+        cycles = 0
+        last_offset = -1
+
+        while cycles < 5:
             frame = await transport.read_frame(timeout=5.0)
             if not frame:
                 continue
@@ -66,7 +100,7 @@ async def collect_device_info(serial_port: str, baudrate: int) -> dict:
                 if offset == 0 and last_offset > 0:
                     cycles += 1
                     if info_keys.issubset(info.keys()):
-                        break  # Got everything
+                        break
                 last_offset = offset
 
             elif frame.cmd == CMD_BROADCAST_DATA:
@@ -81,22 +115,65 @@ async def collect_device_info(serial_port: str, baudrate: int) -> dict:
                     value = decode_value(raw, vtype)
                     if value is not None:
                         info[name] = value
+
+            # Also catch panel PINGs while we're listening
+            elif frame.cmd == CMD_PING and frame.src not in bus_devices:
+                bus_devices[frame.src] = {
+                    "address": frame.src,
+                    "type": "panel",
+                }
+                logger.info("  Found panel at address %d", frame.src)
+
+        if not info:
+            logger.error("No device info received. Check RS-485 connection.")
+            return {}, []
+
+        missing = info_keys - info.keys()
+        if missing:
+            logger.warning("Missing info fields: %s", missing)
+
+        # Phase 2: Active probe for the controller identity
+        logger.info("Phase 2: Probing controller for identity...")
+
+        # Drain pending frames
+        while await transport.read_frame(timeout=0.1):
+            pass
+
+        frame = GM3Frame(dest=1, src=src_address, cmd=CMD_PING)
+        await transport.send_frame(frame)
+
+        for _ in range(10):
+            resp = await transport.read_frame(timeout=2.0)
+            if not resp:
+                break
+            if resp.cmd == RESP_PING and resp.src == 1:
+                controller_info = parse_ping_response(resp.data)
+                bus_devices[1] = {
+                    "address": 1,
+                    "type": "controller",
+                    **controller_info,
+                }
+                logger.info("  Controller: %s", controller_info.get("model", "unknown"))
+                break
+
     finally:
         await transport.close()
 
-    if not info:
-        logger.error("No device info received. Check RS-485 connection.")
-        return {}
+    # Build ecosystem list (exclude our own Pi address)
+    ecosystem = [
+        d for addr, d in sorted(bus_devices.items()) if addr != src_address
+    ]
 
-    missing = info_keys - info.keys()
-    if missing:
-        logger.warning("Missing info fields (not broadcast): %s", missing)
-
-    return info
+    return info, ecosystem
 
 
-def write_to_firestore(device_id: str, info: dict, credentials_path: str) -> None:
-    """Write device info to Firestore at devices/{device_id}."""
+def write_to_firestore(
+    device_id: str,
+    info: dict,
+    ecosystem: list[dict],
+    credentials_path: str,
+) -> None:
+    """Write device info + ecosystem to Firestore at devices/{device_id}.info."""
     from firebase_push import init_firebase
     from firebase_admin import firestore
 
@@ -107,8 +184,9 @@ def write_to_firestore(device_id: str, info: dict, credentials_path: str) -> Non
     doc = {
         "info": {
             **info,
-            "registered_at": datetime.now(timezone.utc).isoformat(),
             "device_id": device_id,
+            "registered_at": datetime.now(timezone.utc).isoformat(),
+            "ecosystem": ecosystem,
         },
     }
 
@@ -129,18 +207,21 @@ def main():
     serial_port = args.port or os.getenv("SERIAL_PORT", "/dev/ttyUSB0")
     baudrate = args.baudrate or int(os.getenv("SERIAL_BAUDRATE", "115200"))
     credentials_path = os.getenv("FIREBASE_CREDENTIALS_PATH", "")
+    src_address = int(os.getenv("SRC_ADDRESS", str(ADDR_PI)))
 
     if not device_id:
         logger.error("DEVICE_ID is required. Set it in .env or pass --device-id")
         sys.exit(1)
 
-    # Collect info from broadcast
-    info = asyncio.run(collect_device_info(serial_port, baudrate))
+    # Collect everything
+    info, ecosystem = asyncio.run(collect_all(serial_port, baudrate, src_address))
     if not info:
         sys.exit(1)
 
-    print("\nDevice info collected:")
+    print("\nDevice info:")
     print(json.dumps(info, indent=2))
+    print(f"\nEcosystem ({len(ecosystem)} device(s)):")
+    print(json.dumps(ecosystem, indent=2))
 
     if args.dry_run:
         print("\n(dry run — not writing to Firestore)")
@@ -150,8 +231,8 @@ def main():
         logger.error("FIREBASE_CREDENTIALS_PATH not set. Cannot write to Firestore.")
         sys.exit(1)
 
-    write_to_firestore(device_id, info, credentials_path)
-    print(f"\nRegistered as devices/{device_id}/info in Firestore.")
+    write_to_firestore(device_id, info, ecosystem, credentials_path)
+    print(f"\nWritten to devices/{device_id}.info in Firestore.")
 
 
 if __name__ == "__main__":
