@@ -28,16 +28,15 @@ devices/{device_id}/
   ├── registered_at          ← ISO timestamp
   ├── ecosystem              ← array of bus devices [{address, type, firmware...}]
   │
-  ├── current/
-  │   └── live               ← latest sensor snapshot (overwritten by cmio)
-  │
   └── history/
       └── {YYYYMMDD_HHmmss}  ← append-only sensor log (UTC timestamps as doc IDs)
+
+current/{device_id}          ← latest sensor snapshot (overwritten by cmio)
 ```
 
 - **Device doc** (`devices/{id}`) — owned by `register.py`. Contains static identity and ecosystem info. Do NOT write live data here.
-- **current/live** — owned by `cmio main.py`. Overwritten on every flush. Contains only sensor fields + timestamp.
-- **history/** — append-only. Doc IDs are UTC timestamps formatted as `YYYYMMDD_HHmmss`. Same shape as current/live. Only written when `write_history=True`.
+- **current/{id}** — owned by `cmio main.py`. Top-level collection. Overwritten on every flush. Contains only sensor fields + timestamp.
+- **history/** — subcollection of device. Append-only. Doc IDs are UTC timestamps formatted as `YYYYMMDD_HHmmss`. Same shape as current. Only written when `write_history=True`.
 
 ---
 

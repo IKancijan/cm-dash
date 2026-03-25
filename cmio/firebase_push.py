@@ -44,14 +44,14 @@ def make_push_callback(device_id: str):
     """
     db = firestore.client()
     device_ref = db.collection("devices").document(device_id)
-    current_ref = device_ref.collection("current").document("live")
+    current_ref = db.collection("current").document(device_id)
     history_ref = device_ref.collection("history")
 
     async def push_readings(readings: dict[str, Any], write_history: bool = False) -> None:
-        """Push readings to Firestore under devices/{device_id}/current/live."""
+        """Push readings to Firestore under current/{device_id}."""
         doc = {**readings, "_source": "cmcu_reader"}
 
-        # devices/{device_id}/current/live — overwrite with latest snapshot
+        # current/{device_id} — overwrite with latest snapshot
         current_ref.set(doc)
 
         # devices/{device_id}/history/{YYYYMMDD_HHmmss} — append only when requested
