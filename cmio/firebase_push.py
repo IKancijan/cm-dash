@@ -54,9 +54,10 @@ def make_push_callback(device_id: str):
         # devices/{device_id}/current/live — overwrite with latest snapshot
         current_ref.set(doc)
 
-        # devices/{device_id}/history/{auto_id} — append only when requested
+        # devices/{device_id}/history/{YYYYMMDD_HHmmss} — append only when requested
         if write_history:
-            history_ref.add(doc)
-            logger.debug("Appended to devices/%s/history", device_id)
+            ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+            history_ref.document(ts).set(doc)
+            logger.debug("Appended to devices/%s/history/%s", device_id, ts)
 
     return push_readings
