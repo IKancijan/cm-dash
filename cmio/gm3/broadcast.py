@@ -168,11 +168,13 @@ class BroadcastReader:
         self.flush_callback = flush_callback
         self.history_interval = history_interval
         self._sensors: dict[str, Any] = {}
-        self._info: dict[str, Any] = {}
-        self._info_sent = False
 
     def snapshot(self) -> dict[str, Any]:
-        """Current sensor state with timestamp + derived fields."""
+        """Current sensor state with timestamp + derived fields.
+
+        Note: device_info is NOT included here — it lives in
+        devices/{device_id}.info (written by register.py).
+        """
         data = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             **self._sensors,
@@ -189,9 +191,6 @@ class BroadcastReader:
         # Derive heating_pump from compressor state
         data["heating_pump"] = freq is not None and freq > 0
 
-        if not self._info_sent:
-            data["device_info"] = self._info.copy()
-            self._info_sent = True
         return data
 
     def _process_data_frame(self, data: bytes) -> None:
@@ -213,10 +212,11 @@ class BroadcastReader:
             if vtype == "float" and value == TEMP_NOT_CONNECTED:
                 continue
 
+            # Info fields are handled by register.py, not the live reader
             if category == "info":
-                self._info[name] = value
-            else:
-                self._sensors[name] = value
+                continue
+
+            self._sensors[name] = value
 
     async def run(self) -> None:
         """Main loop: event-driven push on change with heartbeat."""

@@ -11,9 +11,11 @@ Hybrid architecture:
 Each instance runs on a dedicated Raspberry Pi with a USB-to-RS485 adapter.
 Multiple instances can run in parallel — each identified by DEVICE_ID.
 
+Setup:
+    python register.py                   # Register device info in Firestore (run once)
+
 Usage:
-    python main.py                       # Run (default: flush every 10s)
-    python main.py --flush-interval 30   # Flush every 30s
+    python main.py                       # Run event-driven reader
     python main.py --no-firebase         # Print to stdout (for testing)
     python main.py --device-id pump-cabin
 """
