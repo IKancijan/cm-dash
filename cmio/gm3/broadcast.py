@@ -196,6 +196,13 @@ class BroadcastReader:
         # Derive heating_pump from compressor state
         data["heating_pump"] = freq is not None and freq > 0
 
+        # Derive current (amps) from power: P = U × I → I = P / U
+        power = self._sensors.get("heating_power", 0)
+        if power and power > 0:
+            data["hp_current_amps"] = round(power / 230, 1)
+        else:
+            data["hp_current_amps"] = 0.0
+
         return data
 
     def _collect_data_frame(self, data: bytes) -> None:
