@@ -61,14 +61,17 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     56: ("supply_temp", "float", "sensor"),             # Supply temp (calculated)
     82: ("target_room_temp", "float", "sensor"),        # Room/comfort setpoint
 
-    # --- Circuit 2 (block 300+) ---
-    315: ("mixer2_valve_position", "float", "sensor"),
+    # --- Heat pump operational ---
+    # Verified against device_map_full.json parameter names
+    502: ("compressor_speed", "float", "sensor"),      # compressorspeed (FLOAT, %)
+    504: ("current_offset", "float", "sensor"),        # currentoffset (FLOAT, °C)
+    524: ("thermostat_temp_circuit2", "float", "sensor"),  # thermostat_100 — room thermostat at panel addr 100
+    612: ("current_flow", "float", "sensor"),          # currentflow (FLOAT) — water flow rate
 
-    # --- Heat pump operational (only present when compressor is running) ---
-    518: ("compressor_offset", "float", "sensor"),     # Current offset °C
-    524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat
-    636: ("hp_discharge_temp", "float", "sensor"),     # Compressor discharge temp
-    639: ("hp_suction_temp", "float", "sensor"),       # Compressor suction temp
+    # 518: removed — was "lackflowmax" (flow sensor threshold), NOT compressor offset
+    # 636: removed — was "em_636" (unnamed DWORD debug counter), NOT discharge temp
+    # 639: removed — was "em_639" (unnamed DWORD debug counter), NOT suction temp
+    # 315: removed — mixer2valveposition, mixer inactive so value is meaningless
 
     # --- HP metrics (block 1100+, always present) ---
     1144: ("hp_compressor_freq", "word", "sensor"),    # Compressor frequency Hz (0=off)
