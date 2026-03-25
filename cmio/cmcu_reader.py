@@ -24,8 +24,8 @@ logger = logging.getLogger(__name__)
 async def run_reader(
     serial_port: str,
     baudrate: int,
-    flush_callback: Callable[[dict[str, Any]], Awaitable[None]],
-    flush_interval: int = 10,
+    flush_callback: Callable[..., Awaitable[None]],
+    history_interval: int = 60,
     src_address: int = ADDR_PI,
 ) -> None:
     """Start the hybrid reader: broadcast for reads, active for writes.
@@ -33,19 +33,18 @@ async def run_reader(
     Args:
         serial_port: Path to USB-RS485 adapter
         baudrate: Serial baudrate
-        flush_callback: Receives a snapshot dict each flush cycle
-        flush_interval: Seconds between Firestore pushes
+        flush_callback: Receives (snapshot, write_history=bool) each push
+        history_interval: Seconds between history appends
         src_address: Our RS-485 bus address for write commands
     """
     transport = GM3SerialTransport(serial_port, baudrate)
     await transport.connect()
 
     try:
-        # Broadcast reader for passive data collection
         reader = BroadcastReader(
             transport=transport,
             flush_callback=flush_callback,
-            flush_interval=flush_interval,
+            history_interval=history_interval,
         )
 
         logger.info("Starting broadcast reader on %s @ %d baud", serial_port, baudrate)

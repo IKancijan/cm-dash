@@ -140,24 +140,33 @@ def decode_value(raw: bytes, value_type: str) -> Any:
 
 
 class BroadcastReader:
-    """Reads and decodes the continuous broadcast stream from ecoMAX 360i.
+    """Event-driven broadcast reader for Centrometal control units.
 
-    Collects broadcast data, decodes mapped values, and calls the flush
-    callback with a snapshot at the configured interval.
+    Listens to the GM3 broadcast stream and pushes to Firestore only when
+    sensor values actually change. Includes a heartbeat to prove liveness.
 
-    Static info (firmware, serial) is sent only on the first flush.
-    Subsequent flushes contain only sensor data.
+    Architecture:
+    - /current doc: updated on every change (dashboard needs fresh data)
+    - /history subcollection: appended at most once per history_interval
+
+    Timing:
+    - min_interval (2s): don't push faster than this even if values change rapidly
+    - heartbeat_interval (60s): push at least this often even if nothing changed
+    - history_interval (60s): append to history at most this often
     """
+
+    MIN_INTERVAL = 2        # Minimum seconds between pushes
+    HEARTBEAT_INTERVAL = 60  # Maximum seconds between pushes (liveness)
 
     def __init__(
         self,
         transport: GM3SerialTransport,
-        flush_callback: Callable[[dict[str, Any]], Awaitable[None]],
-        flush_interval: int = 10,
+        flush_callback: Callable[..., Awaitable[None]],
+        history_interval: int = 60,
     ):
         self.transport = transport
         self.flush_callback = flush_callback
-        self.flush_interval = flush_interval
+        self.history_interval = history_interval
         self._sensors: dict[str, Any] = {}
         self._info: dict[str, Any] = {}
         self._info_sent = False
@@ -210,11 +219,16 @@ class BroadcastReader:
                 self._sensors[name] = value
 
     async def run(self) -> None:
-        """Main loop: read broadcast frames, flush on interval."""
-        logger.info("Broadcast reader started (flush every %ds)", self.flush_interval)
+        """Main loop: event-driven push on change with heartbeat."""
+        logger.info(
+            "Broadcast reader started (event-driven, heartbeat=%ds, history=%ds)",
+            self.HEARTBEAT_INTERVAL,
+            self.history_interval,
+        )
 
         prev_sensors: dict[str, Any] = {}
-        last_flush = asyncio.get_event_loop().time()
+        last_push = 0.0
+        last_history = 0.0
         last_offset = -1
 
         while True:
@@ -222,20 +236,39 @@ class BroadcastReader:
             if not frame:
                 continue
 
+            cycle_complete = False
+
             if frame.cmd == CMD_BROADCAST_HEADER and len(frame.data) >= 3:
                 offset = struct.unpack("<H", frame.data[1:3])[0]
                 if offset == 0 and last_offset > 0:
-                    pass  # cycle complete
+                    cycle_complete = True
                 last_offset = offset
 
             elif frame.cmd == CMD_BROADCAST_DATA:
                 self._process_data_frame(frame.data)
 
-            # Flush on interval
+            if not cycle_complete or not self._sensors:
+                continue
+
+            # Cycle complete — decide whether to push
             now = asyncio.get_event_loop().time()
-            if now - last_flush >= self.flush_interval and self._sensors:
-                if self._sensors != prev_sensors:
-                    await self.flush_callback(self.snapshot())
-                    prev_sensors = self._sensors.copy()
-                    logger.info("Flushed %d sensor values", len(self._sensors))
-                last_flush = now
+            changed = self._sensors != prev_sensors
+            min_ok = (now - last_push) >= self.MIN_INTERVAL
+            heartbeat_due = (now - last_push) >= self.HEARTBEAT_INTERVAL
+
+            if (changed and min_ok) or heartbeat_due:
+                history_due = (now - last_history) >= self.history_interval
+                await self.flush_callback(self.snapshot(), write_history=history_due)
+                prev_sensors = self._sensors.copy()
+                last_push = now
+
+                if history_due:
+                    last_history = now
+
+                reason = "change" if changed else "heartbeat"
+                logger.info(
+                    "Pushed %d values (%s%s)",
+                    len(self._sensors),
+                    reason,
+                    " +history" if history_due else "",
+                )

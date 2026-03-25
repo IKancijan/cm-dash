@@ -33,25 +33,26 @@ def init_firebase(credentials_path: str) -> None:
 def make_push_callback(device_id: str):
     """Create a push callback bound to a specific device_id.
 
-    Returns an async callable suitable for the EcoMaxCollector flush callback.
+    Returns an async callable with signature:
+        push_readings(readings, write_history=False)
+
+    - /current doc is ALWAYS written (dashboard needs fresh data)
+    - /history is only appended when write_history=True (controlled by caller)
     """
     db = firestore.client()
     device_ref = db.collection("devices").document(device_id)
     history_ref = device_ref.collection("history")
 
-    async def push_readings(readings: dict[str, Any]) -> None:
+    async def push_readings(readings: dict[str, Any], write_history: bool = False) -> None:
         """Push readings to Firestore under devices/{device_id}."""
-        # Add source marker for the dashboard
         doc = {**readings, "_source": "cmcu_reader"}
 
-        # devices/{device_id} — overwrite with latest snapshot
+        # devices/{device_id} — always overwrite with latest snapshot
         device_ref.set(doc)
-        logger.debug("Updated devices/%s", device_id)
 
-        # devices/{device_id}/history/{auto_id} — append
-        history_ref.add(doc)
-        logger.debug("Appended to devices/%s/history", device_id)
-
-        logger.info("[%s] Pushed %d data points to Firestore", device_id, len(readings) - 1)
+        # devices/{device_id}/history/{auto_id} — append only when requested
+        if write_history:
+            history_ref.add(doc)
+            logger.debug("Appended to devices/%s/history", device_id)
 
     return push_readings

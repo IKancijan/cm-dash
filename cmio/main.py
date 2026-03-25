@@ -46,7 +46,7 @@ def get_config() -> dict:
         "device_id": os.getenv("DEVICE_ID", ""),
         "serial_port": os.getenv("SERIAL_PORT", "/dev/ttyUSB0"),
         "baudrate": int(os.getenv("SERIAL_BAUDRATE", "115200")),
-        "flush_interval": int(os.getenv("FLUSH_INTERVAL", "10")),
+        "history_interval": int(os.getenv("HISTORY_INTERVAL", "60")),
         "firebase_credentials": os.getenv("FIREBASE_CREDENTIALS_PATH", ""),
         "src_address": int(os.getenv("SRC_ADDRESS", "200")),
     }
@@ -59,7 +59,7 @@ async def run(config: dict, use_firebase: bool = True) -> None:
         flush_callback = make_push_callback(config["device_id"])
         logger.info("[%s] Firestore enabled", config["device_id"])
     else:
-        async def flush_callback(readings):
+        async def flush_callback(readings, write_history=False):
             print(json.dumps(readings, indent=2, default=str))
         logger.info("[%s] Firestore disabled — printing to stdout", config["device_id"])
 
@@ -67,14 +67,14 @@ async def run(config: dict, use_firebase: bool = True) -> None:
         serial_port=config["serial_port"],
         baudrate=config["baudrate"],
         flush_callback=flush_callback,
-        flush_interval=config["flush_interval"],
+        history_interval=config["history_interval"],
         src_address=config["src_address"],
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description="CMIO — Centrometal IO Service")
-    parser.add_argument("--flush-interval", type=int, help="Seconds between Firestore pushes")
+    parser.add_argument("--history-interval", type=int, help="Seconds between history appends (default 60)")
     parser.add_argument("--no-firebase", action="store_true", help="Skip Firestore, print to stdout")
     parser.add_argument("--port", type=str, help="Override serial port path")
     parser.add_argument("--baudrate", type=int, help="Override serial baudrate")
@@ -83,8 +83,8 @@ def main():
 
     config = get_config()
 
-    if args.flush_interval:
-        config["flush_interval"] = args.flush_interval
+    if args.history_interval:
+        config["history_interval"] = args.history_interval
     if args.port:
         config["serial_port"] = args.port
     if args.baudrate:
@@ -101,7 +101,7 @@ def main():
     logger.info("CMIO starting (broadcast reader)")
     logger.info("  Device ID:       %s", config["device_id"])
     logger.info("  Serial port:     %s @ %d baud", config["serial_port"], config["baudrate"])
-    logger.info("  Flush interval:  %ds", config["flush_interval"])
+    logger.info("  History interval: %ds", config["history_interval"])
     logger.info("  Firestore:       %s", "enabled" if use_firebase and config["firebase_credentials"] else "disabled")
 
     try:
