@@ -1,5 +1,5 @@
 """
-Firestore Push — sends ecoMAX readings to Cloud Firestore.
+Firestore Push — sends CMCU readings to Cloud Firestore.
 
 All data is namespaced under devices/{device_id}/ so multiple
 heat pumps can coexist in a single Firebase project.
@@ -42,7 +42,7 @@ def make_push_callback(device_id: str):
     async def push_readings(readings: dict[str, Any]) -> None:
         """Push readings to Firestore under devices/{device_id}."""
         # Add source marker for the dashboard
-        doc = {**readings, "_source": "gm3_broadcast"}
+        doc = {**readings, "_source": "cmcu_reader"}
 
         # devices/{device_id} — overwrite with latest snapshot
         device_ref.set(doc)

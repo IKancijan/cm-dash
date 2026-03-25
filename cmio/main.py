@@ -1,7 +1,7 @@
 """
-CM-Dash Polling Service
-=======================
-Reads sensor data from Centrometal ecoMAX 360i controller via RS-485
+CMIO — Centrometal IO Service
+==============================
+Reads sensor data from Centrometal control units (CMCU) via RS-485
 using the GM3 protocol, and pushes it to Firestore for the web dashboard.
 
 Hybrid architecture:
@@ -27,7 +27,7 @@ import sys
 
 from dotenv import load_dotenv
 
-from ecomax_reader import run_reader
+from cmcu_reader import run_reader
 from firebase_push import init_firebase, make_push_callback
 
 load_dotenv()
@@ -37,7 +37,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
-logger = logging.getLogger("cm-dash")
+logger = logging.getLogger("cmio")
 
 
 def get_config() -> dict:
@@ -73,7 +73,7 @@ async def run(config: dict, use_firebase: bool = True) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="CM-Dash ecoMAX Polling Service")
+    parser = argparse.ArgumentParser(description="CMIO — Centrometal IO Service")
     parser.add_argument("--flush-interval", type=int, help="Seconds between Firestore pushes")
     parser.add_argument("--no-firebase", action="store_true", help="Skip Firestore, print to stdout")
     parser.add_argument("--port", type=str, help="Override serial port path")
@@ -98,7 +98,7 @@ def main():
 
     use_firebase = not args.no_firebase
 
-    logger.info("CM-Dash Polling Service starting (broadcast reader)")
+    logger.info("CMIO starting (broadcast reader)")
     logger.info("  Device ID:       %s", config["device_id"])
     logger.info("  Serial port:     %s @ %d baud", config["serial_port"], config["baudrate"])
     logger.info("  Flush interval:  %ds", config["flush_interval"])

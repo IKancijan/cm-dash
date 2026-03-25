@@ -1,0 +1,1186 @@
+Registered.
+Scanning parameters...
+
+Discovered 1180 parameters:
+
+  [  10] R  UID                                               exp=0 type=12
+  [  11] R  DPv                                               exp=0 type=12
+  [  12] R  bootString                                        exp=0 type=12
+  [  13] R  CompilationDate                                   exp=0 type=12
+  [  14] R  resetCounter                                      exp=0 type=5
+  [  15] R                                                    exp=0 type=4
+  [  16] R                                                    exp=0 type=4
+  [  17] R                                                    exp=0 type=4
+  [  18] RW addres ecoTOuch port                              exp=0 type=5
+  [  19] RW currentSchemat                                    exp=0 type=5
+  [  30] R  binADCB1                                          exp=0 type=5
+  [  31] R  ADCA0                                             exp=0 type=7
+  [  32] R  ADCA1                                             exp=0 type=7
+  [  33] R  ADCA2                                             exp=0 type=7
+  [  34] R  ADCA3                                             exp=0 type=7
+  [  35] R  ADCA4                                             exp=0 type=7
+  [  36] R  ADCA5                                             exp=0 type=7
+  [  37] R  ADCA6                                             exp=0 type=7
+  [  38] R  ADCA7                                             exp=0 type=7
+  [  39] R  ADCB0                                             exp=0 type=7
+  [  50] RW ADCB1 CORRECT                                     exp=0 type=7
+  [  51] R                                                    exp=0 type=4
+  [  52] R                                                    exp=0 type=4
+  [  53] R                                                    exp=0 type=4
+  [  54] R                                                    exp=0 type=4
+  [  55] R                                                    exp=0 type=4
+  [  56] R                                                    exp=0 type=4
+  [  57] R                                                    exp=0 type=4
+  [  58] R                                                    exp=0 type=4
+  [  59] R                                                    exp=0 type=4
+  [  60] RW analogONOFF                                       exp=0 type=5
+  [  61] R  TempCWU                                  C        exp=0 type=7
+  [  62] R  TempBuforUp                              C        exp=0 type=7
+  [  63] R  TempBuforDown                            C        exp=0 type=7
+  [  64] R  TempClutch                               C        exp=0 type=7
+  [  65] R  TempPowGz                                         exp=0 type=7
+  [  66] R  TempCircuit2                                      exp=0 type=7
+  [  67] R  TempCircuit3                                      exp=0 type=7
+  [  68] R  TempWthr                                          exp=0 type=7
+  [  69] RW TempSettings                                      exp=0 type=6
+  [  70] R  TempCircuit4                                      exp=0 type=7
+  [  71] R  TempCircuit5                                      exp=0 type=7
+  [  72] R  TempCircuit6                                      exp=0 type=7
+  [  73] R  TempCircuit7                                      exp=0 type=7
+  [  74] R                                                    exp=0 type=4
+  [  75] R                                                    exp=0 type=4
+  [  76] R                                                    exp=0 type=4
+  [  77] R                                                    exp=0 type=4
+  [  78] R                                                    exp=0 type=4
+  [  79] R                                                    exp=0 type=4
+  [  80] R                                                    exp=0 type=4
+  [  81] R  Outputs                                           exp=0 type=6
+  [  82] R  Inputs                                            exp=0 type=6
+  [  83] R  flapValveStates                                   exp=0 type=6
+  [  84] RW flapValveSett                                     exp=0 type=6
+  [  85] R                                                    exp=0 type=4
+  [  86] R                                                    exp=0 type=4
+  [  87] R                                                    exp=0 type=4
+  [  88] R                                                    exp=0 type=4
+  [  89] R                                                    exp=0 type=4
+  [  90] R                                                    exp=0 type=4
+  [  91] R  Circuit1 romTempSet                               exp=0 type=7
+  [  92] R  Circuit2 romTempSet                               exp=0 type=7
+  [  93] R  Circuit3 romTempSet                               exp=0 type=7
+  [  94] R  Circuit4 romTempSet                               exp=0 type=7
+  [  95] R  Circuit5 romTempSet                               exp=0 type=7
+  [  96] R  Circuit6 romTempSet                               exp=0 type=7
+  [  97] R  Circuit7 romTempSet                               exp=0 type=7
+  [  98] RW ZT settings                                       exp=0 type=6
+  [  99] R  STB state                                         exp=0 type=6
+  [ 100] R  ZT state                                          exp=0 type=6
+  [ 101] RW HDWSETTINGS                                       exp=0 type=6
+  [ 102] R  HDWSTATE                                          exp=0 type=6
+  [ 103] RW HDWTSetPoint                             C        exp=0 type=4
+  [ 104] RW HDWTSetPointDownHist                     C        exp=0 type=4
+  [ 105] RW HDWMinmalHisteresis                      C        exp=0 type=4
+  [ 106] R                                                    exp=0 type=4
+  [ 107] RW HDWMinSetTemp                                     exp=0 type=4
+  [ 108] RW HDWMaxSetTemp                                     exp=0 type=4
+  [ 109] RW HDWTempKeepWarm                                   exp=0 type=4
+  [ 110] R                                                    exp=0 type=4
+  [ 111] R                                                    exp=0 type=4
+  [ 112] RW HDWMaxTempHist                                    exp=0 type=4
+  [ 113] RW HDWLoadTime                                       exp=0 type=4
+  [ 114] R                                                    exp=0 type=4
+  [ 115] RW HDWStartOneLoading                                exp=0 type=4
+  [ 116] R  HDWDBState                                        exp=0 type=4
+  [ 117] RW HDWSupplyHist                                     exp=0 type=4
+  [ 118] RW HDWHarmonogramSettings                            exp=0 type=6
+  [ 119] RW HDWusermode                                       exp=0 type=4
+  [ 120] RW HDWSundayAM                                       exp=0 type=6
+  [ 121] RW HDWSundayPM                                       exp=0 type=6
+  [ 122] RW HDWMondayAM                                       exp=0 type=6
+  [ 123] RW HDWMondayPM                                       exp=0 type=6
+  [ 124] RW HDWTuesdayAM                                      exp=0 type=6
+  [ 125] RW HDWTuesdayPM                                      exp=0 type=6
+  [ 126] RW HDWWednesdayAM                                    exp=0 type=6
+  [ 127] RW HDWWednesdayPM                                    exp=0 type=6
+  [ 128] RW HDWThursdayAM                                     exp=0 type=6
+  [ 129] RW HDWThursdayPM                                     exp=0 type=6
+  [ 130] RW HDWFridayAM                                       exp=0 type=6
+  [ 131] RW HDWFridayPM                                       exp=0 type=6
+  [ 132] RW HDWSaturdayAM                                     exp=0 type=6
+  [ 133] RW HDWSaturdayPM                                     exp=0 type=6
+  [ 134] R  HDWsetpointcalculate                              exp=0 type=4
+  [ 135] RW HDWStartLegion                                    exp=0 type=4
+  [ 136] RW HDWLegionSetPoint                                 exp=0 type=4
+  [ 137] RW HDWLegionDay                                      exp=0 type=4
+  [ 138] RW HDWLegionHour                                     exp=0 type=4
+  [ 139] RW HDWHeatSource                                     exp=0 type=4
+  [ 140] R                                                    exp=0 type=4
+  [ 141] RW                                                   exp=0 type=6
+  [ 142] R                                                    exp=0 type=4
+  [ 143] R                                                    exp=0 type=4
+  [ 144] R                                                    exp=0 type=4
+  [ 145] R                                                    exp=0 type=4
+  [ 146] R                                                    exp=0 type=4
+  [ 147] R                                                    exp=0 type=4
+  [ 148] R                                                    exp=0 type=4
+  [ 149] R                                                    exp=0 type=4
+  [ 180] R                                                    exp=0 type=4
+  [ 181] RW BuforSETTINGS                                     exp=0 type=6
+  [ 182] R  BuforSTATE                                        exp=0 type=6
+  [ 183] RW BuforsetPoint                                     exp=0 type=4
+  [ 184] R                                                    exp=0 type=4
+  [ 185] R                                                    exp=0 type=4
+  [ 186] R                                                    exp=0 type=4
+  [ 187] R                                                    exp=0 type=7
+  [ 188] RW BuforSetTempDownHist                              exp=0 type=4
+  [ 189] R                                                    exp=0 type=4
+  [ 190] RW BuforTempStartHydraulic                  C        exp=0 type=4
+  [ 191] RW BuforTempStartHydraulicHist              C        exp=0 type=4
+  [ 192] RW BuforMaxTemp                                      exp=0 type=4
+  [ 193] RW BuforMaxTempHist                                  exp=0 type=4
+  [ 194] RW BuforLongLoadTime                                 exp=0 type=4
+  [ 195] R  BuforCalcSetTemp                                  exp=0 type=7
+  [ 196] RW BuforScheduleReduction                            exp=0 type=1
+  [ 197] RW BuforHarmonogramSet                               exp=0 type=6
+  [ 198] R                                                    exp=0 type=4
+  [ 199] RW BuforSundayAM                                     exp=0 type=6
+  [ 200] RW BuforSundayPM                                     exp=0 type=6
+  [ 201] RW BuforMondayAM                                     exp=0 type=6
+  [ 202] RW BuforMondayPM                                     exp=0 type=6
+  [ 203] RW BuforTuesdayAM                                    exp=0 type=6
+  [ 204] RW BuforTuesdayPM                                    exp=0 type=6
+  [ 205] RW BuforWednesdayAM                                  exp=0 type=6
+  [ 206] RW BuforWednesdayPM                                  exp=0 type=6
+  [ 207] RW BuforThursdayAM                                   exp=0 type=6
+  [ 208] RW BuforThursdayPM                                   exp=0 type=6
+  [ 209] RW BuforFridayAM                                     exp=0 type=6
+  [ 210] RW BuforFridayPM                                     exp=0 type=6
+  [ 211] RW BuforSaturdayAM                                   exp=0 type=6
+  [ 212] RW BuforSaturdayPM                                   exp=0 type=6
+  [ 213] RW Buforcoolingtemp                                  exp=0 type=4
+  [ 214] RW Buforcoolinghist                                  exp=0 type=4
+  [ 215] RW BuforTempStartHydraulicCooling           C        exp=0 type=4
+  [ 216] RW BuforTempStartHydraulicCoolingHist       C        exp=0 type=4
+  [ 217] RW BuforminSetPoint                         C        exp=0 type=4
+  [ 218] RW BuformaxSetPoint                         C        exp=0 type=4
+  [ 219] R  BuforminSetPointCooling                  C        exp=0 type=4
+  [ 230] R                                                    exp=0 type=4
+  [ 231] RW Circuit1Settings                                  exp=0 type=6
+  [ 232] R  Circuit1State                                     exp=0 type=6
+  [ 233] R                                                    exp=0 type=4
+  [ 234] R                                                    exp=0 type=4
+  [ 235] R  Circuit1PumpDebug                                 exp=0 type=4
+  [ 236] RW Circuit1WorkState                                 exp=0 type=4
+  [ 237] R  Circuit1CalcTemp                                  exp=0 type=7
+  [ 238] RW Circuit1ComfortTemp                               exp=0 type=7
+  [ 239] RW Circuit1EcoTemp                                   exp=0 type=7
+  [ 260] RW Circuit1SaturdayPM                                exp=0 type=6
+  [ 261] RW Circuit1BaseTemp                                  exp=0 type=4
+  [ 262] RW Circuit1TempReduction                             exp=0 type=4
+  [ 263] RW Circuit1Multiplier                                exp=0 type=7
+  [ 264] R  Circuit1MixerState                                exp=0 type=4
+  [ 265] R                                                    exp=0 type=4
+  [ 266] R                                                    exp=0 type=4
+  [ 267] R                                                    exp=0 type=4
+  [ 268] R                                                    exp=0 type=4
+  [ 269] RW Circuit1TypeSettings                              exp=0 type=4
+  [ 270] RW Circuit1ThermostatSettings                        exp=0 type=4
+  [ 271] RW Circuit1MinTempFloor                              exp=0 type=4
+  [ 272] RW Circuit1MaxTempFloor                              exp=0 type=4
+  [ 273] RW Circuit1CurveRadiator                             exp=0 type=7
+  [ 274] RW Circuit1CurveFloor                                exp=0 type=7
+  [ 275] RW Circuit1Curveshift                                exp=0 type=1
+  [ 276] RW Circuit1longloading                               exp=0 type=4
+  [ 277] R  Circuit1thermostat                                exp=0 type=7
+  [ 278] RW Circuit1name                                      exp=0 type=12
+  [ 279] R  Circuit1active                                    exp=0 type=4
+  [ 280] RW Circuit1userCor                                   exp=0 type=1
+  [ 281] RW Circuit2Settings                                  exp=0 type=6
+  [ 282] R  Circuit2State                                     exp=0 type=6
+  [ 283] RW Circuit2InputDigitalLogic                         exp=0 type=4
+  [ 284] R                                                    exp=0 type=4
+  [ 285] R  Circuit2PumpDebug                                 exp=0 type=4
+  [ 286] RW Circuit2WorkState                                 exp=0 type=4
+  [ 287] R  Circuit2CalcTemp                                  exp=0 type=7
+  [ 288] RW Circuit2ComfortTemp                               exp=0 type=7
+  [ 289] RW Circuit2EcoTemp                                   exp=0 type=7
+  [ 290] RW Circuit2DownHist                                  exp=0 type=7
+  [ 291] RW Circuit2MinSetTempRad                             exp=0 type=4
+  [ 292] RW Circuit2MaxSetTempRad                             exp=0 type=4
+  [ 293] RW Circuit2MaxTempHeat                               exp=0 type=4
+  [ 294] RW Circuit2MaxTempHeatHist                           exp=0 type=4
+  [ 295] R  em                                                exp=0 type=6
+  [ 296] RW Circuit2ThermostatAddress                         exp=0 type=5
+  [ 297] RW Circuit2SundayAM                                  exp=0 type=6
+  [ 298] RW Circuit2SundayPM                                  exp=0 type=6
+  [ 299] RW Circuit2MondayAM                                  exp=0 type=6
+  [ 300] RW Circuit2MondayPM                                  exp=0 type=6
+  [ 301] RW Circuit2TuesdayAM                                 exp=0 type=6
+  [ 302] RW Circuit2TuesdayPM                                 exp=0 type=6
+  [ 303] RW Circuit2WednesdayAM                               exp=0 type=6
+  [ 304] RW Circuit2WednesdayPM                               exp=0 type=6
+  [ 305] RW Circuit2ThursdayAM                                exp=0 type=6
+  [ 306] RW Circuit2ThursdayPM                                exp=0 type=6
+  [ 307] RW Circuit2FridayAM                                  exp=0 type=6
+  [ 308] RW Circuit2FridayPM                                  exp=0 type=6
+  [ 309] RW Circuit2SaturdayAM                                exp=0 type=6
+  [ 310] RW Circuit2SaturdayPM                                exp=0 type=6
+  [ 311] RW Circuit2BaseTemp                                  exp=0 type=4
+  [ 312] RW Circuit2TempReduction                             exp=0 type=4
+  [ 313] RW Circuit2Multiplier                                exp=0 type=7
+  [ 314] R  Circuit2MixerState                                exp=0 type=4
+  [ 315] R  Mixer2valveposition                               exp=0 type=7
+  [ 316] RW Mixer2valveopeningtime                            exp=0 type=5
+  [ 317] RW Mixer2valvedeadzone                               exp=0 type=7
+  [ 318] R  Mixer2valvesetposition                            exp=0 type=4
+  [ 319] RW Circuit2TypeSettings                              exp=0 type=4
+  [ 320] RW Circuit2ThermostatSettings                        exp=0 type=4
+  [ 321] RW Circuit2MinSetTempFloor                           exp=0 type=4
+  [ 322] RW Circuit2MaxSetTempFloor                           exp=0 type=4
+  [ 323] RW Circuit2CurveRadiator                             exp=0 type=7
+  [ 324] RW Circuit2CurveFloor                                exp=0 type=7
+  [ 325] RW Circuit2Curveshift                                exp=0 type=1
+  [ 326] RW Circuit2longloading                               exp=0 type=4
+  [ 327] R  Circuit2thermostatTemp                            exp=0 type=7
+  [ 328] RW Circuit2name                                      exp=0 type=12
+  [ 329] R  Circuit2active                                    exp=0 type=4
+  [ 330] RW Circuit2userCor                                   exp=0 type=1
+  [ 331] RW Circuit3Settings                                  exp=0 type=6
+  [ 332] R  Circuit3State                                     exp=0 type=6
+  [ 333] RW Circuit3InputDigitalLogic                         exp=0 type=4
+  [ 334] R                                                    exp=0 type=4
+  [ 335] R  Circuit3PumpDebug                                 exp=0 type=4
+  [ 336] RW Circuit3WorkState                                 exp=0 type=4
+  [ 337] R  Circuit3CalcTemp                                  exp=0 type=7
+  [ 338] RW Circuit3ComfortTemp                               exp=0 type=7
+  [ 339] RW Circuit3EcoTemp                                   exp=0 type=7
+  [ 340] RW Circuit3DownHist                                  exp=0 type=7
+  [ 341] RW Circuit3MinSetTemp                                exp=0 type=4
+  [ 342] RW Circuit3MaxSetTemp                                exp=0 type=4
+  [ 343] RW Circuit3MaxTempHeat                               exp=0 type=4
+  [ 344] RW Circuit3MaxTempHeatHist                           exp=0 type=4
+  [ 345] R  em                                                exp=0 type=6
+  [ 346] RW Circuit3ThermostatAddress                         exp=0 type=5
+  [ 347] R                                                    exp=0 type=4
+  [ 348] R                                                    exp=0 type=4
+  [ 349] RW nr schematu                                       exp=0 type=4
+  [ 350] RW econet Ver                                        exp=0 type=12
+  [ 351] R                                                    exp=0 type=4
+  [ 352] R                                                    exp=0 type=4
+  [ 353] R  AddSourceTimeToOnSupport                 s        exp=0 type=2
+  [ 354] RW AddSourceModuleSett                               exp=0 type=6
+  [ 355] R  AddSourceModuleState                              exp=0 type=6
+  [ 356] RW AddSoruceCriticalTemp                    C        exp=0 type=1
+  [ 357] RW AddSoruceCriticalTempEnd                 C        exp=0 type=1
+  [ 358] RW AddSoruceSupportTemp                     C        exp=0 type=1
+  [ 359] RW AddSoruceSupportTempEnd                  C        exp=0 type=1
+  [ 360] RW AddSoruceDelaySupport                    min      exp=0 type=4
+  [ 361] RW Circuit3BaseTemp                                  exp=0 type=4
+  [ 362] RW Circuit3TempReduction                             exp=0 type=4
+  [ 363] RW Circuit3Multiplier                                exp=0 type=7
+  [ 364] R  Circuit3MixerState                                exp=0 type=4
+  [ 365] R  Mixer3valveposition                               exp=0 type=7
+  [ 366] RW Mixer3valveopeningtime                            exp=0 type=5
+  [ 367] RW Mixer3valvedeadzone                               exp=0 type=7
+  [ 368] R  Mixer3valvesetposition                            exp=0 type=4
+  [ 369] RW Circuit3TypeSettings                              exp=0 type=4
+  [ 370] RW Circuit3ThermostatSettings                        exp=0 type=4
+  [ 371] RW Circuit3MinSetTempFloor                           exp=0 type=4
+  [ 372] RW Circuit3MaxSetTempFloor                           exp=0 type=4
+  [ 373] R  UID                                               exp=0 type=12
+  [ 374] R  Nazwa                                             exp=0 type=12
+  [ 375] RW clientId                                          exp=0 type=5
+  [ 376] RW Status wifi                                       exp=0 type=4
+  [ 377] RW SSID                                              exp=0 type=12
+  [ 378] RW Szyfrowanie WiFi                                  exp=0 type=4
+  [ 379] RW haslo WiFi                                        exp=0 type=12
+  [ 380] RW Sila sygnalu WiFi                                 exp=0 type=4
+  [ 381] RW Adres IP WiFi                                     exp=0 type=6
+  [ 382] RW Maska IP WiFi                                     exp=0 type=6
+  [ 383] RW Brama IP WiFi                                     exp=0 type=6
+  [ 384] RW Adres IP                                          exp=0 type=6
+  [ 385] RW Maska IP                                          exp=0 type=6
+  [ 386] RW Brama IP                                          exp=0 type=6
+  [ 387] RW Status IP                                         exp=0 type=4
+  [ 388] RW Serwer zewnetrzny                                 exp=0 type=4
+  [ 389] R  ecoNet ModuleState                                exp=0 type=4
+  [ 390] R                                                    exp=0 type=4
+  [ 391] RW ModuleB_C_OnOff                                   exp=0 type=4
+  [ 392] R  ModuleB_C_AvailableDevices                        exp=0 type=4
+  [ 393] R  ModuleB_HwVersion                                 exp=0 type=7
+  [ 394] R  ModuleB_FwVersion                                 exp=0 type=7
+  [ 395] RW ModuleB_ManualOutputs                             exp=0 type=6
+  [ 396] R  ModuleC_HwVersion                                 exp=0 type=7
+  [ 397] R  ModuleC_FwVersion                                 exp=0 type=7
+  [ 398] RW ModuleC_ManualOutputs                             exp=0 type=6
+  [ 399] R  ADCB0                                             exp=0 type=7
+  [ 400] R  ADCB1                                             exp=0 type=7
+  [ 401] R  ADCC0                                             exp=0 type=7
+  [ 402] R  ADCC1                                             exp=0 type=7
+  [ 403] RW Controllers detected                              exp=0 type=6
+  [ 404] RW Panels detected                                   exp=0 type=6
+  [ 405] RW ESTERsX40 detected                                exp=0 type=6
+  [ 406] RW EcoSters40 detected                               exp=0 type=6
+  [ 407] R                                                    exp=0 type=4
+  [ 408] R                                                    exp=0 type=4
+  [ 409] R                                                    exp=0 type=4
+  [ 410] R                                                    exp=0 type=4
+  [ 411] R                                                    exp=0 type=4
+  [ 412] R                                                    exp=0 type=4
+  [ 413] R                                                    exp=0 type=4
+  [ 414] R                                                    exp=0 type=4
+  [ 415] R                                                    exp=0 type=4
+  [ 416] R                                                    exp=0 type=4
+  [ 417] R                                                    exp=0 type=4
+  [ 418] R                                                    exp=0 type=4
+  [ 419] R  Circuit2MinTimeSwitching                 s        exp=0 type=5
+  [ 420] R  Circuit2MaxTimeSwitching                 s        exp=0 type=5
+  [ 421] R  Circuit3MinTimeSwitching                 s        exp=0 type=5
+  [ 422] R  Circuit3MaxTimeSwitching                 s        exp=0 type=5
+  [ 423] R  Circuit4MinTimeSwitching                 s        exp=0 type=5
+  [ 424] R  Circuit4MaxTimeSwitching                 s        exp=0 type=5
+  [ 425] R  Circuit5MinTimeSwitching                 s        exp=0 type=5
+  [ 426] R  Circuit5MaxTimeSwitching                 s        exp=0 type=5
+  [ 427] RW weatherTempUnlockDelta                            exp=0 type=1
+  [ 428] RW weatherTempEndDeltaSupp                           exp=0 type=1
+  [ 429] RW deltaForAHS                                       exp=0 type=7
+  [ 430] R  sourceTempAtStart                                 exp=0 type=7
+  [ 431] RW CirculationSettings                               exp=0 type=6
+  [ 432] R  CirculationState                                  exp=0 type=6
+  [ 433] RW CirculationTemp.Start                             exp=0 type=4
+  [ 434] RW CirculationTimework                               exp=0 type=4
+  [ 435] RW CirculationTimestop                               exp=0 type=4
+  [ 436] RW CirculationHist.Temp.                             exp=0 type=4
+  [ 437] R                                                    exp=0 type=4
+  [ 438] RW timeToSupportFromDelta                            exp=0 type=4
+  [ 439] RW CirculationHarmonogramSettings                    exp=0 type=6
+  [ 440] RW CirculationSundayAM                               exp=0 type=6
+  [ 441] RW CirculationSundayPM                               exp=0 type=6
+  [ 442] RW CirculationMondayAM                               exp=0 type=6
+  [ 443] RW CirculationMondayPM                               exp=0 type=6
+  [ 444] RW CirculationTuesdayAM                              exp=0 type=6
+  [ 445] RW CirculationTuesdayPM                              exp=0 type=6
+  [ 446] RW CirculationWednesdayAM                            exp=0 type=6
+  [ 447] RW CirculationWednesdayPM                            exp=0 type=6
+  [ 448] RW CirculationThursdayAM                             exp=0 type=6
+  [ 449] RW CirculationThursdayPM                             exp=0 type=6
+  [ 450] RW CirculationFridayAM                               exp=0 type=6
+  [ 451] RW CirculationFridayPM                               exp=0 type=6
+  [ 452] RW CirculationSaturdayAM                             exp=0 type=6
+  [ 453] RW CirculationSaturdayPM                             exp=0 type=6
+  [ 454] R                                                    exp=0 type=4
+  [ 455] RW flow default                                      exp=0 type=7
+  [ 456] RW HeatSourceMainType                                exp=0 type=6
+  [ 457] RW HeatSourceAddType                                 exp=0 type=6
+  [ 458] RW HeatSourceAddType                                 exp=0 type=6
+  [ 459] RW heaterPumpFirstSetpoint                  C        exp=0 type=4
+  [ 460] RW heaterPumpSecondtSetpoint                C        exp=0 type=4
+  [ 461] RW HeatSourceMainPumpOverrunTime                     exp=0 type=4
+  [ 462] RW HeatSourceMainPumpSett                            exp=0 type=6
+  [ 463] R  HeatSourceMainPumpState                           exp=0 type=6
+  [ 464] RW HeatSourceMainPumpExt                             exp=0 type=4
+  [ 465] RW HeatSourceContactSett                             exp=0 type=6
+  [ 466] R  HeatSourceContactState                            exp=0 type=6
+  [ 467] RW HeatSourceContactStopHyst                         exp=0 type=4
+  [ 468] RW HeatSourceContactStartHyst                        exp=0 type=4
+  [ 469] RW HeatSourceCoolingSett                             exp=0 type=6
+  [ 470] R  HeatSourceCoolingState                            exp=0 type=6
+  [ 471] RW HeatSourceCoolingMainTemp                         exp=0 type=4
+  [ 472] RW HeatSourceCoolingAddTemp                          exp=0 type=4
+  [ 473] RW HeatSourceCoolingHyst                             exp=0 type=4
+  [ 474] RW HeatSourcePresetTempSett                          exp=0 type=6
+  [ 475] R  HeatSourcePresetTempState                         exp=0 type=6
+  [ 476] RW HeatSourcePresetTemp                              exp=0 type=4
+  [ 477] RW HeatSourceMinPresetTemp                           exp=0 type=4
+  [ 478] RW HeatSourceMaxPresetTemp                           exp=0 type=4
+  [ 479] R  HeatSourceCalcPresetTemp                          exp=0 type=4
+  [ 480] RW HeatSourceType                                    exp=0 type=4
+  [ 481] RW HeatSourceTempInc                                 exp=0 type=4
+  [ 482] RW HeatSourceMinSupplyTemp                           exp=0 type=4
+  [ 483] RW HeatSourceMinSupplyHistTemp                       exp=0 type=4
+  [ 484] R  HeatSourceMinSupplyState                          exp=0 type=4
+  [ 485] RW HeatingCooling                                    exp=0 type=4
+  [ 486] R  currentSourceWork                                 exp=0 type=4
+  [ 487] RW HeatSourceTempIncBuffer                           exp=0 type=4
+  [ 488] R  detectAlarmSettings                               exp=0 type=6
+  [ 489] RW detectAlarmState                                  exp=0 type=6
+  [ 490] RW detectInputState                                  exp=0 type=4
+  [ 491] RW heaterPumpThirdtSetpoint                 C        exp=0 type=4
+  [ 492] RW heaterPumpDecreaseForDHW                          exp=0 type=4
+  [ 493] RW timeBeetwenHeatingCooling                         exp=0 type=4
+  [ 494] R  CurrenttimeBeetwenHeatingCooling                  exp=0 type=5
+  [ 495] R  HeatingOrCooling                                  exp=0 type=6
+  [ 496] R  counterMinBreak                                   exp=0 type=3
+  [ 497] R  counterMinWork                                    exp=0 type=3
+  [ 498] RW minWorkTime                                       exp=0 type=4
+  [ 499] RW minBreakTime                                      exp=0 type=4
+  [ 500] RW increaseOffsetInHeating                           exp=0 type=4
+  [ 501] RW decreaseOffsetInCooling                           exp=0 type=4
+  [ 502] R  compressorSpeed                          %        exp=0 type=7
+  [ 503] RW compressorMinTimesSett                            exp=0 type=6
+  [ 504] R  currentOffset                            C        exp=0 type=7
+  [ 505] R  countMinWorkTime                         s        exp=0 type=3
+  [ 506] R  countMinBreakTime                        s        exp=0 type=3
+  [ 507] RW flowHeaterSettings                                exp=0 type=6
+  [ 508] RW flowHeaterTimer1                                  exp=0 type=6
+  [ 509] RW flowHeaterTimer2                                  exp=0 type=6
+  [ 510] RW flowHeaterTimer3                                  exp=0 type=6
+  [ 511] R  flowHeaterState                                   exp=0 type=6
+  [ 512] RW lackFlowSettings                                  exp=0 type=6
+  [ 513] RW lackFlowInputState                                exp=0 type=4
+  [ 514] RW lackFlowTime                             s        exp=0 type=4
+  [ 515] RW lackFlowPoint                                     exp=0 type=7
+  [ 516] RW lackFlowHist                                      exp=0 type=7
+  [ 517] RW lackFlowMin                                       exp=0 type=7
+  [ 518] RW lackFlowMax                                       exp=0 type=7
+  [ 519] R  lackFlowState                                     exp=0 type=6
+  [ 520] RW lackflowtimeAgain                                 exp=0 type=4
+  [ 521] R  lackFlowActive                                    exp=0 type=4
+  [ 522] RW heaterPumpDecreaseForBuffer              C        exp=0 type=4
+  [ 523] R  heaterPumpActualSetpoint                          exp=0 type=4
+  [ 524] RW THERMOSTAT_100                                    exp=0 type=7
+  [ 525] RW THERMOSTAT_101                                    exp=0 type=7
+  [ 526] RW THERMOSTAT_102                                    exp=0 type=7
+  [ 527] RW THERMOSTAT_103                                    exp=0 type=7
+  [ 528] RW THERMOSTAT_104                                    exp=0 type=7
+  [ 529] RW THERMOSTAT_105                                    exp=0 type=7
+  [ 530] RW THERMOSTAT_106                                    exp=0 type=7
+  [ 531] RW THERMOSTAT_107                                    exp=0 type=7
+  [ 532] RW THERMOSTAT_108                                    exp=0 type=7
+  [ 533] RW THERMOSTAT_109                                    exp=0 type=7
+  [ 534] RW THERMOSTAT_110                                    exp=0 type=7
+  [ 535] RW THERMOSTAT_111                                    exp=0 type=7
+  [ 536] RW THERMOSTAT_112                                    exp=0 type=7
+  [ 537] RW THERMOSTAT_113                                    exp=0 type=7
+  [ 538] RW THERMOSTAT_114                                    exp=0 type=7
+  [ 539] RW THERMOSTAT_115                                    exp=0 type=7
+  [ 540] RW THERMOSTAT_116                                    exp=0 type=7
+  [ 541] RW THERMOSTAT_117                                    exp=0 type=7
+  [ 542] RW THERMOSTAT_118                                    exp=0 type=7
+  [ 543] RW THERMOSTAT_119                                    exp=0 type=7
+  [ 544] RW THERMOSTAT_120                                    exp=0 type=7
+  [ 545] RW THERMOSTAT_121                                    exp=0 type=7
+  [ 546] RW THERMOSTAT_122                                    exp=0 type=7
+  [ 547] RW THERMOSTAT_123                                    exp=0 type=7
+  [ 548] RW THERMOSTAT_124                                    exp=0 type=7
+  [ 549] RW THERMOSTAT_125                                    exp=0 type=7
+  [ 550] RW THERMOSTAT_126                                    exp=0 type=7
+  [ 551] RW THERMOSTAT_127                                    exp=0 type=7
+  [ 552] RW THERMOSTAT_128                                    exp=0 type=7
+  [ 553] RW THERMOSTAT_129                                    exp=0 type=7
+  [ 554] RW THERMOSTAT_130                                    exp=0 type=7
+  [ 555] RW THERMOSTAT_131                                    exp=0 type=7
+  [ 556] RW AHSstartTemp                                      exp=0 type=1
+  [ 557] RW AHSSetTemp                                        exp=0 type=4
+  [ 558] RW AHSSetHysterezis                                  exp=0 type=4
+  [ 559] RW AHSDelayTime                                      exp=0 type=4
+  [ 560] RW AHSDelayCounter                                   exp=0 type=5
+  [ 561] R                                                    exp=0 type=4
+  [ 562] R                                                    exp=0 type=4
+  [ 563] R                                                    exp=0 type=4
+  [ 564] RW Wizardactive                                      exp=0 type=4
+  [ 565] RW Wizardstate                                       exp=0 type=6
+  [ 566] RW WizardnextPage                                    exp=0 type=4
+  [ 567] RW Wizardsettings                                    exp=0 type=6
+  [ 568] RW WizardpaireSTERx40                                exp=0 type=4
+  [ 569] RW Wizardaccept                                      exp=0 type=4
+  [ 570] RW Wizardstage                                       exp=0 type=4
+  [ 571] R  Wizardpercent                                     exp=0 type=4
+  [ 572] RW Mix1PidKp                                         exp=0 type=7
+  [ 573] RW Mix2PidKp                                         exp=0 type=7
+  [ 574] RW Mix3PidKp                                         exp=0 type=7
+  [ 575] RW Mix4PidKp                                         exp=0 type=7
+  [ 576] RW Mix5PidKp                                         exp=0 type=7
+  [ 577] RW Mix1PidTi                                         exp=0 type=7
+  [ 578] RW Mix2PidTi                                         exp=0 type=7
+  [ 579] RW Mix3PidTi                                         exp=0 type=7
+  [ 580] RW Mix4PidTi                                         exp=0 type=7
+  [ 581] RW Mix5PidTi                                         exp=0 type=7
+  [ 582] RW Mix6PidKp                                         exp=0 type=7
+  [ 583] RW Mix7PidKp                                         exp=0 type=7
+  [ 584] RW Mix6PidTi                                         exp=0 type=7
+  [ 585] RW Mix7PidTi                                         exp=0 type=7
+  [ 586] RW MixCirc1HeatCurveFanCoil                          exp=0 type=7
+  [ 587] RW MixCirc2HeatCurveFanCoil                          exp=0 type=7
+  [ 588] RW MixCirc3HeatCurveFanCoil                          exp=0 type=7
+  [ 589] RW MixCirc4HeatCurveFanCoil                          exp=0 type=7
+  [ 590] RW MixCirc5HeatCurveFanCoil                          exp=0 type=7
+  [ 591] RW MixCirc6HeatCurveFanCoil                          exp=0 type=7
+  [ 592] RW MixCirc7HeatCurveFanCoil                          exp=0 type=7
+  [ 593] R                                                    exp=0 type=4
+  [ 594] R                                                    exp=0 type=4
+  [ 595] R                                                    exp=0 type=4
+  [ 596] R                                                    exp=0 type=4
+  [ 597] R                                                    exp=0 type=4
+  [ 598] R                                                    exp=0 type=4
+  [ 599] R                                                    exp=0 type=4
+  [ 600] R                                                    exp=0 type=4
+  [ 601] R                                                    exp=0 type=4
+  [ 602] R                                                    exp=0 type=4
+  [ 603] R                                                    exp=0 type=4
+  [ 604] R                                                    exp=0 type=4
+  [ 605] R                                                    exp=0 type=4
+  [ 606] R                                                    exp=0 type=4
+  [ 607] R  amount Impulse                                    exp=0 type=5
+  [ 608] RW flow time erase impulse count                     exp=0 type=4
+  [ 609] RW lackFlowManualErase                               exp=0 type=4
+  [ 620] R  rxDmaOvrCnt                                       exp=0 type=6
+  [ 621] R  rxParityErrCnt                                    exp=0 type=6
+  [ 622] R  rxFramingErrCnt                                   exp=0 type=6
+  [ 623] R  MbusFrameRecv                                     exp=0 type=6
+  [ 624] R  MbusFrameSend                                     exp=0 type=6
+  [ 625] R  em                                                exp=0 type=6
+  [ 626] R  em                                                exp=0 type=6
+  [ 627] R  em                                                exp=0 type=6
+  [ 628] R  em                                                exp=0 type=6
+  [ 629] R  em                                                exp=0 type=6
+  [ 650] RW DACtkalc1                                         exp=0 type=7
+  [ 651] RW outsCount                                         exp=0 type=4
+  [ 652] RW analogInCount                                     exp=0 type=4
+  [ 653] RW pwmCount                                          exp=0 type=4
+  [ 654] RW digitalInCount                                    exp=0 type=4
+  [ 655] RW dacCount                                          exp=0 type=4
+  [ 656] RW inEcoX_outs0                                      exp=0 type=4
+  [ 657] RW inEcoX_outs1                                      exp=0 type=4
+  [ 658] RW inEcoX_outs2                                      exp=0 type=4
+  [ 659] RW inEcoX_outs3                                      exp=0 type=4
+  [ 660] RW inEcoX_outs4                                      exp=0 type=4
+  [ 661] RW inEcoX_outs5                                      exp=0 type=4
+  [ 662] RW inEcoX_outs6                                      exp=0 type=4
+  [ 663] RW inEcoX_outs7                                      exp=0 type=4
+  [ 664] RW inEcoX_outs8                                      exp=0 type=4
+  [ 665] RW inEcoX_outs9                                      exp=0 type=4
+  [ 666] RW inEcoX_outs10                                     exp=0 type=4
+  [ 667] RW inEcoX_ADC0                                       exp=0 type=4
+  [ 668] RW inEcoX_ADC1                                       exp=0 type=4
+  [ 669] RW inEcoX_ADC2                                       exp=0 type=4
+  [ 670] RW inEcoX_ADC3                                       exp=0 type=4
+  [ 671] RW inEcoX_ADC4                                       exp=0 type=4
+  [ 672] RW inEcoX_ADC5                                       exp=0 type=4
+  [ 673] RW inEcoX_ADC6                                       exp=0 type=4
+  [ 674] RW inEcoX_ADC7                                       exp=0 type=4
+  [ 675] RW inEcoX_ADC8                                       exp=0 type=4
+  [ 676] RW inEcoX_ADC9                                       exp=0 type=4
+  [ 677] RW inEcoX_DAC0                                       exp=0 type=4
+  [ 678] RW inEcoX_DAC1                                       exp=0 type=4
+  [ 679] RW inEcoX_pwm0                                       exp=0 type=4
+  [ 680] RW inEcoX_pwm1                                       exp=0 type=4
+  [ 681] RW out_type0                                         exp=0 type=4
+  [ 682] RW out_type1                                         exp=0 type=4
+  [ 683] RW out_type2                                         exp=0 type=4
+  [ 684] RW out_type3                                         exp=0 type=4
+  [ 685] RW out_type4                                         exp=0 type=4
+  [ 686] RW out_type5                                         exp=0 type=4
+  [ 687] RW out_type6                                         exp=0 type=4
+  [ 688] RW out_type7                                         exp=0 type=4
+  [ 689] RW out_type8                                         exp=0 type=4
+  [ 710] R                                                    exp=0 type=4
+  [ 711] R                                                    exp=0 type=4
+  [ 712] R                                                    exp=0 type=4
+  [ 713] R                                                    exp=0 type=4
+  [ 714] R                                                    exp=0 type=4
+  [ 715] R  HighCircuitTemp                                   exp=0 type=4
+  [ 716] R  DHWSetTemp                                        exp=0 type=4
+  [ 717] R  BufferSetTemp                                     exp=0 type=4
+  [ 718] R  HSST                                              exp=0 type=4
+  [ 719] R  Circuit1MinSetTemp                                exp=0 type=4
+  [ 720] R                                                    exp=0 type=4
+  [ 721] R                                                    exp=0 type=4
+  [ 722] R                                                    exp=0 type=4
+  [ 723] R                                                    exp=0 type=4
+  [ 724] R                                                    exp=0 type=4
+  [ 725] R                                                    exp=0 type=4
+  [ 726] R                                                    exp=0 type=4
+  [ 727] R                                                    exp=0 type=4
+  [ 728] R                                                    exp=0 type=4
+  [ 729] R                                                    exp=0 type=4
+  [ 730] R                                                    exp=0 type=4
+  [ 731] R                                                    exp=0 type=4
+  [ 732] R                                                    exp=0 type=4
+  [ 733] R                                                    exp=0 type=4
+  [ 734] R                                                    exp=0 type=4
+  [ 735] R                                                    exp=0 type=4
+  [ 736] RW                                                   exp=0 type=4
+  [ 737] RW                                                   exp=0 type=4
+  [ 738] RW                                                   exp=0 type=4
+  [ 739] RW Circuit1MixerCoolBaseTemp                C        exp=0 type=4
+  [ 740] R  em                                                exp=0 type=6
+  [ 741] R  em                                                exp=0 type=6
+  [ 742] R  em                                                exp=0 type=6
+  [ 743] R  em                                                exp=0 type=6
+  [ 744] R  em                                                exp=0 type=6
+  [ 745] R  em                                                exp=0 type=6
+  [ 746] R  em                                                exp=0 type=6
+  [ 747] R  em                                                exp=0 type=6
+  [ 748] R  em                                                exp=0 type=6
+  [ 749] RW Circuit6Settings                                  exp=0 type=6
+  [ 750] R  Circuit6State                                     exp=0 type=6
+  [ 751] RW Circuit6InputDigitalLogic                         exp=0 type=4
+  [ 752] R  Circuit6PumpDebug                                 exp=0 type=4
+  [ 753] RW Circuit6WorkState                                 exp=0 type=4
+  [ 754] R  Circuit6CalcTemp                                  exp=0 type=7
+  [ 755] RW Circuit6ComfortTemp                               exp=0 type=7
+  [ 756] RW Circuit6EcoTemp                                   exp=0 type=7
+  [ 757] RW Circuit6DownHist                                  exp=0 type=7
+  [ 758] RW Circuit6MinSetTempRad                             exp=0 type=4
+  [ 759] RW Circuit6MaxSetTempRad                             exp=0 type=4
+  [ 760] RW Circuit6MaxTempHeat                               exp=0 type=4
+  [ 761] RW Circuit6MaxTempHeatHist                           exp=0 type=4
+  [ 762] RW Circuit6ThermostatAddress                         exp=0 type=5
+  [ 763] RW Circuit6BaseTemp                                  exp=0 type=4
+  [ 764] RW Circuit6TempReduction                             exp=0 type=4
+  [ 765] RW Circuit6Multiplier                                exp=0 type=7
+  [ 766] R  Circuit6MixerState                                exp=0 type=4
+  [ 767] R  Mixer6valveposition                               exp=0 type=7
+  [ 768] RW Mixer6valveopeningtime                            exp=0 type=5
+  [ 769] RW Mixer6valvedeadzone                               exp=0 type=7
+  [ 770] R  Mixer6valvesetposition                            exp=0 type=4
+  [ 771] RW Circuit6TypeSettings                              exp=0 type=4
+  [ 772] RW Circuit6ThermostatSettings                        exp=0 type=4
+  [ 773] RW Circuit6MinSetTempFloor                           exp=0 type=4
+  [ 774] RW Circuit6MaxSetTempFloor                           exp=0 type=4
+  [ 775] RW Circuit6CurveRadiator                             exp=0 type=7
+  [ 776] RW Circuit6CurveFloor                                exp=0 type=7
+  [ 777] RW Circuit6Curveshift                                exp=0 type=1
+  [ 778] RW Circuit6longloading                               exp=0 type=4
+  [ 779] R  Circuit6thermostatTemp                            exp=0 type=7
+  [ 780] RW Circuit6name                                      exp=0 type=12
+  [ 781] R  Circuit6active                                    exp=0 type=4
+  [ 782] RW Circuit6userCor                                   exp=0 type=1
+  [ 783] RW Circuit6BaseTemp                                  exp=0 type=4
+  [ 784] RW Circuit6MixerCoolBaseTemp                C        exp=0 type=4
+  [ 785] RW Circuit2BaseTemp                                  exp=0 type=4
+  [ 786] RW                                                   exp=0 type=4
+  [ 787] RW Circuit2MinSetPointCooling               C        exp=0 type=4
+  [ 788] RW Circuit2MaxSetPointCooling               C        exp=0 type=4
+  [ 789] RW Circuit2MixerCoolBaseTemp                C        exp=0 type=4
+  [ 790] R  em                                                exp=0 type=6
+  [ 791] R  em                                                exp=0 type=6
+  [ 792] R  em                                                exp=0 type=6
+  [ 793] R  em                                                exp=0 type=6
+  [ 794] R  em                                                exp=0 type=6
+  [ 795] R  em                                                exp=0 type=6
+  [ 796] R  em                                                exp=0 type=6
+  [ 797] R  em                                                exp=0 type=6
+  [ 798] R  em                                                exp=0 type=6
+  [ 799] RW Circuit7Settings                                  exp=0 type=6
+  [ 800] R  Circuit7State                                     exp=0 type=6
+  [ 801] RW Circuit7InputDigitalLogic                         exp=0 type=4
+  [ 802] R  Circuit7PumpDebug                                 exp=0 type=4
+  [ 803] RW Circuit7WorkState                                 exp=0 type=4
+  [ 804] R  Circuit7CalcTemp                                  exp=0 type=7
+  [ 805] RW Circuit7ComfortTemp                               exp=0 type=7
+  [ 806] RW Circuit7EcoTemp                                   exp=0 type=7
+  [ 807] RW Circuit7DownHist                                  exp=0 type=7
+  [ 808] RW Circuit7MinSetTempRad                             exp=0 type=4
+  [ 809] RW Circuit7MaxSetTempRad                             exp=0 type=4
+  [ 810] RW Circuit7MaxTempHeat                               exp=0 type=4
+  [ 811] RW Circuit7MaxTempHeatHist                           exp=0 type=4
+  [ 812] RW Circuit7ThermostatAddress                         exp=0 type=5
+  [ 813] RW Circuit7BaseTemp                                  exp=0 type=4
+  [ 814] RW Circuit7TempReduction                             exp=0 type=4
+  [ 815] RW Circuit7Multiplier                                exp=0 type=7
+  [ 816] R  Circuit7MixerState                                exp=0 type=4
+  [ 817] R  Mixer7valveposition                               exp=0 type=7
+  [ 818] RW Mixer7valveopeningtime                            exp=0 type=5
+  [ 819] RW Mixer7valvedeadzone                               exp=0 type=7
+  [ 820] R  Mixer7valvesetposition                            exp=0 type=4
+  [ 821] RW Circuit7TypeSettings                              exp=0 type=4
+  [ 822] RW Circuit7ThermostatSettings                        exp=0 type=4
+  [ 823] RW Circuit7MinSetTempFloor                           exp=0 type=4
+  [ 824] RW Circuit7MaxSetTempFloor                           exp=0 type=4
+  [ 825] RW Circuit7CurveRadiator                             exp=0 type=7
+  [ 826] RW Circuit7CurveFloor                                exp=0 type=7
+  [ 827] RW Circuit7Curveshift                                exp=0 type=1
+  [ 828] RW Circuit7longloading                               exp=0 type=4
+  [ 829] R  Circuit7thermostatTemp                            exp=0 type=7
+  [ 830] RW Circuit7name                                      exp=0 type=12
+  [ 831] R  Circuit7active                                    exp=0 type=4
+  [ 832] RW Circuit7userCor                                   exp=0 type=1
+  [ 833] RW Circuit7BaseTemp                                  exp=0 type=4
+  [ 834] RW Circuit7MixerCoolBaseTemp                C        exp=0 type=4
+  [ 835] RW Circuit3BaseTemp                                  exp=0 type=4
+  [ 836] RW                                                   exp=0 type=4
+  [ 837] RW Circuit3MinSetPointCooling               C        exp=0 type=4
+  [ 838] RW Circuit3MaxSetPointCooling               C        exp=0 type=4
+  [ 839] RW Circuit3MixerCoolBaseTemp                C        exp=0 type=4
+  [ 840] R  em                                                exp=0 type=6
+  [ 841] R  em                                                exp=0 type=6
+  [ 842] R  em                                                exp=0 type=6
+  [ 843] R  em                                                exp=0 type=6
+  [ 844] R  em                                                exp=0 type=6
+  [ 845] RW Circuit7SundayAM                                  exp=0 type=6
+  [ 846] RW Circuit7SundayPM                                  exp=0 type=6
+  [ 847] RW Circuit7MondayAM                                  exp=0 type=6
+  [ 848] RW Circuit7MondayPM                                  exp=0 type=6
+  [ 849] RW Circuit7TuesdayAM                                 exp=0 type=6
+  [ 850] RW Circuit7TuesdayPM                                 exp=0 type=6
+  [ 851] RW Circuit7WednesdayAM                               exp=0 type=6
+  [ 852] RW Circuit7WednesdayPM                               exp=0 type=6
+  [ 853] RW Circuit7ThursdayAM                                exp=0 type=6
+  [ 854] RW Circuit7ThursdayPM                                exp=0 type=6
+  [ 855] RW Circuit7FridayAM                                  exp=0 type=6
+  [ 856] RW Circuit7FridayPM                                  exp=0 type=6
+  [ 857] RW Circuit7SaturdayAM                                exp=0 type=6
+  [ 858] RW Circuit7SaturdayPM                                exp=0 type=6
+  [ 859] R  szyfWifi                                          exp=0 type=12
+  [ 860] R  ipWifi                                            exp=0 type=12
+  [ 861] R  mwifi                                             exp=0 type=12
+  [ 862] R  gwifi                                             exp=0 type=12
+  [ 863] R  iplan                                             exp=0 type=12
+  [ 864] R  mlan                                              exp=0 type=12
+  [ 865] R  glan                                              exp=0 type=12
+  [ 866] R  em                                                exp=0 type=6
+  [ 867] RW Circuit6SundayAM                                  exp=0 type=6
+  [ 868] RW Circuit6SundayPM                                  exp=0 type=6
+  [ 869] RW Circuit6MondayAM                                  exp=0 type=6
+  [ 870] RW Circuit6MondayPM                                  exp=0 type=6
+  [ 871] RW Circuit6TuesdayAM                                 exp=0 type=6
+  [ 872] RW Circuit6TuesdayPM                                 exp=0 type=6
+  [ 873] RW Circuit6WednesdayAM                               exp=0 type=6
+  [ 874] RW Circuit6WednesdayPM                               exp=0 type=6
+  [ 875] RW Circuit6ThursdayAM                                exp=0 type=6
+  [ 876] RW Circuit6ThursdayPM                                exp=0 type=6
+  [ 877] RW Circuit6FridayAM                                  exp=0 type=6
+  [ 878] RW Circuit6FridayPM                                  exp=0 type=6
+  [ 879] RW Circuit6SaturdayAM                                exp=0 type=6
+  [ 880] RW Circuit6SaturdayPM                                exp=0 type=6
+  [ 881] RW Circuit3SundayAM                                  exp=0 type=6
+  [ 882] RW Circuit3SundayPM                                  exp=0 type=6
+  [ 883] RW Circuit3MondayAM                                  exp=0 type=6
+  [ 884] RW Circuit3MondayPM                                  exp=0 type=6
+  [ 885] RW Circuit3TuesdayAM                                 exp=0 type=6
+  [ 886] RW Circuit3TuesdayPM                                 exp=0 type=6
+  [ 887] RW Circuit3WednesdayAM                               exp=0 type=6
+  [ 888] RW Circuit3WednesdayPM                               exp=0 type=6
+  [ 889] RW Circuit3ThursdayAM                                exp=0 type=6
+  [ 890] RW Circuit3ThursdayPM                                exp=0 type=6
+  [ 891] RW Circuit3FridayAM                                  exp=0 type=6
+  [ 892] RW Circuit3FridayPM                                  exp=0 type=6
+  [ 893] RW Circuit3SaturdayAM                                exp=0 type=6
+  [ 894] RW Circuit3SaturdayPM                                exp=0 type=6
+  [ 895] RW Circuit3CurveRadiator                             exp=0 type=7
+  [ 896] RW Circuit3CurveFloor                                exp=0 type=7
+  [ 897] RW Circuit3Curveshift                                exp=0 type=1
+  [ 898] RW Circuit3longloading                               exp=0 type=4
+  [ 899] R  Circuit3thermostatTemp                            exp=0 type=7
+  [ 900] RW Circuit3name                                      exp=0 type=12
+  [ 901] R  Circuit3active                                    exp=0 type=4
+  [ 902] RW Circuit3userCor                                   exp=0 type=1
+  [ 903] RW Circuit1MinSetPointCooling               C        exp=0 type=4
+  [ 904] RW Circuit1MaxSetPointCooling               C        exp=0 type=4
+  [ 905] RW Circuit4MinSetPointCooling               C        exp=0 type=4
+  [ 906] RW Circuit4MaxSetPointCooling               C        exp=0 type=4
+  [ 907] RW Circuit5MinSetPointCooling               C        exp=0 type=4
+  [ 908] RW Circuit5MaxSetPointCooling               C        exp=0 type=4
+  [ 909] RW Circuit6MinSetPointCooling               C        exp=0 type=4
+  [ 910] RW Circuit6MaxSetPointCooling               C        exp=0 type=4
+  [ 911] RW Circuit7MinSetPointCooling               C        exp=0 type=4
+  [ 912] RW Circuit7MaxSetPointCooling               C        exp=0 type=4
+  [ 913] R                                                    exp=0 type=4
+  [ 914] RW energySettings                                    exp=0 type=4
+  [ 915] RW countOfImpulsesPer1kWh                            exp=0 type=5
+  [ 916] RW boilerPower                              kW       exp=0 type=7
+  [ 917] R  periodicEnergy                           kWh      exp=0 type=7
+  [ 918] R  totalEnergy                              kWh      exp=0 type=7
+  [ 919] R  workTime                                 h        exp=0 type=6
+  [ 920] RW ereaseEnergy                                      exp=0 type=4
+  [ 921] R  periodicWorkTime                         h        exp=0 type=6
+  [ 922] R  countOfImpulses                                   exp=0 type=6
+  [ 923] R  periodicCountOfImpulses                           exp=0 type=6
+  [ 924] R  workTime                                 sec      exp=0 type=6
+  [ 925] R  periodicWorkTime                         sec      exp=0 type=6
+  [ 926] RW HeatSourceSundayAM                                exp=0 type=6
+  [ 927] RW HeatSourceSundayPM                                exp=0 type=6
+  [ 928] RW HeatSourceMondayAM                                exp=0 type=6
+  [ 929] RW HeatSourceMondayPM                                exp=0 type=6
+  [ 930] RW HeatSourceTuesdayAM                               exp=0 type=6
+  [ 931] RW HeatSourceTuesdayPM                               exp=0 type=6
+  [ 932] RW HeatSourceWednesdayAM                             exp=0 type=6
+  [ 933] RW HeatSourceWednesdayPM                             exp=0 type=6
+  [ 934] RW HeatSourceThursdayAM                              exp=0 type=6
+  [ 935] RW HeatSourceThursdayPM                              exp=0 type=6
+  [ 936] RW HeatSourceFridayAM                                exp=0 type=6
+  [ 937] RW HeatSourceFridayPM                                exp=0 type=6
+  [ 938] RW HeatSourceSaturdayAM                              exp=0 type=6
+  [ 939] RW HeatSourceSaturdayPM                              exp=0 type=6
+  [ 940] RW Circuit4Settings                                  exp=0 type=6
+  [ 941] R  Circuit4State                                     exp=0 type=6
+  [ 942] RW Circuit4InputDigitalLogic                         exp=0 type=4
+  [ 943] R  Circuit4PumpDebug                                 exp=0 type=4
+  [ 944] RW Circuit4WorkState                                 exp=0 type=4
+  [ 945] R  Circuit4CalcTemp                                  exp=0 type=7
+  [ 946] RW Circuit4ComfortTemp                               exp=0 type=7
+  [ 947] RW Circuit4EcoTemp                                   exp=0 type=7
+  [ 948] RW Circuit4DownHist                                  exp=0 type=7
+  [ 949] RW Circuit4MinSetTempRad                             exp=0 type=4
+  [ 950] RW Circuit4MaxSetTempRad                             exp=0 type=4
+  [ 951] RW Circuit4MaxTempHeat                               exp=0 type=4
+  [ 952] RW Circuit4MaxTempHeatHist                           exp=0 type=4
+  [ 953] RW Circuit4ThermostatAddress                         exp=0 type=5
+  [ 954] R  em                                                exp=0 type=6
+  [ 955] RW Circuit4SundayAM                                  exp=0 type=6
+  [ 956] RW Circuit4SundayPM                                  exp=0 type=6
+  [ 957] RW Circuit4MondayAM                                  exp=0 type=6
+  [ 958] RW Circuit4MondayPM                                  exp=0 type=6
+  [ 959] RW Circuit4TuesdayAM                                 exp=0 type=6
+  [ 960] RW Circuit4TuesdayPM                                 exp=0 type=6
+  [ 961] RW Circuit4WednesdayAM                               exp=0 type=6
+  [ 962] RW Circuit4WednesdayPM                               exp=0 type=6
+  [ 963] RW Circuit4ThursdayAM                                exp=0 type=6
+  [ 964] RW Circuit4ThursdayPM                                exp=0 type=6
+  [ 965] RW Circuit4FridayAM                                  exp=0 type=6
+  [ 966] RW Circuit4FridayPM                                  exp=0 type=6
+  [ 967] RW Circuit4SaturdayAM                                exp=0 type=6
+  [ 968] RW Circuit4SaturdayPM                                exp=0 type=6
+  [ 969] RW Circuit4BaseTemp                                  exp=0 type=4
+  [ 970] RW Circuit4TempReduction                             exp=0 type=4
+  [ 971] RW Circuit4Multiplier                                exp=0 type=7
+  [ 972] R  Circuit4MixerState                                exp=0 type=4
+  [ 973] R  Mixer4valveposition                               exp=0 type=7
+  [ 974] RW Mixer4valveopeningtime                            exp=0 type=5
+  [ 975] RW Mixer4valvedeadzone                               exp=0 type=7
+  [ 976] R  Mixer4valvesetposition                            exp=0 type=4
+  [ 977] RW Circuit4TypeSettings                              exp=0 type=4
+  [ 978] RW Circuit4ThermostatSettings                        exp=0 type=4
+  [ 979] RW Circuit4MinSetTempFloor                           exp=0 type=4
+  [ 980] RW Circuit4MaxSetTempFloor                           exp=0 type=4
+  [ 981] RW Circuit4CurveRadiator                             exp=0 type=7
+  [ 982] RW Circuit4CurveFloor                                exp=0 type=7
+  [ 983] RW Circuit4Curveshift                                exp=0 type=1
+  [ 984] RW Circuit4longloading                               exp=0 type=4
+  [ 985] R  Circuit4thermostatTemp                            exp=0 type=7
+  [ 986] RW Circuit4name                                      exp=0 type=12
+  [ 987] R  Circuit4active                                    exp=0 type=4
+  [ 988] RW Circuit4userCor                                   exp=0 type=1
+  [ 989] RW Circuit4BaseTemp                                  exp=0 type=4
+  [ 990] RW Circuit4MixerCoolBaseTemp                C        exp=0 type=4
+  [ 991] RW Circuit5Settings                                  exp=0 type=6
+  [ 992] R  Circuit5State                                     exp=0 type=6
+  [ 993] RW Circuit5InputDigitalLogic                         exp=0 type=4
+  [ 994] R  Circuit5PumpDebug                                 exp=0 type=4
+  [ 995] RW Circuit5WorkState                                 exp=0 type=4
+  [ 996] R  Circuit5CalcTemp                                  exp=0 type=7
+  [ 997] RW Circuit5ComfortTemp                               exp=0 type=7
+  [ 998] RW Circuit5EcoTemp                                   exp=0 type=7
+  [ 999] RW Circuit5DownHist                                  exp=0 type=7
+  [1000] RW Circuit5MinSetTempRad                             exp=0 type=4
+  [1001] RW Circuit5MaxSetTempRad                             exp=0 type=4
+  [1002] RW Circuit5MaxTempHeat                               exp=0 type=4
+  [1003] RW Circuit5MaxTempHeatHist                           exp=0 type=4
+  [1004] RW Circuit5ThermostatAddress                         exp=0 type=5
+  [1005] R  em                                                exp=0 type=6
+  [1006] RW Circuit5SundayAM                                  exp=0 type=6
+  [1007] RW Circuit5SundayPM                                  exp=0 type=6
+  [1008] RW Circuit5MondayAM                                  exp=0 type=6
+  [1009] RW Circuit5MondayPM                                  exp=0 type=6
+  [1010] RW Circuit5TuesdayAM                                 exp=0 type=6
+  [1011] RW Circuit5TuesdayPM                                 exp=0 type=6
+  [1012] RW Circuit5WednesdayAM                               exp=0 type=6
+  [1013] RW Circuit5WednesdayPM                               exp=0 type=6
+  [1014] RW Circuit5ThursdayAM                                exp=0 type=6
+  [1015] RW Circuit5ThursdayPM                                exp=0 type=6
+  [1016] RW Circuit5FridayAM                                  exp=0 type=6
+  [1017] RW Circuit5FridayPM                                  exp=0 type=6
+  [1018] RW Circuit5SaturdayAM                                exp=0 type=6
+  [1019] RW Circuit5SaturdayPM                                exp=0 type=6
+  [1020] RW Circuit5BaseTemp                                  exp=0 type=4
+  [1021] RW Circuit5TempReduction                             exp=0 type=4
+  [1022] RW Circuit5Multiplier                                exp=0 type=7
+  [1023] R  Circuit5MixerState                                exp=0 type=4
+  [1024] R  Mixer5valveposition                               exp=0 type=7
+  [1025] RW Mixer5valveopeningtime                            exp=0 type=5
+  [1026] RW Mixer5valvedeadzone                               exp=0 type=7
+  [1027] R  Mixer5valvesetposition                            exp=0 type=4
+  [1028] RW Circuit5TypeSettings                              exp=0 type=4
+  [1029] RW Circuit5ThermostatSettings                        exp=0 type=4
+  [1030] RW Circuit5MinSetTempFloor                           exp=0 type=4
+  [1031] RW Circuit5MaxSetTempFloor                           exp=0 type=4
+  [1032] RW Circuit5CurveRadiator                             exp=0 type=7
+  [1033] RW Circuit5CurveFloor                                exp=0 type=7
+  [1034] RW Circuit5Curveshift                                exp=0 type=1
+  [1035] RW Circuit5longloading                               exp=0 type=4
+  [1036] R  Circuit5thermostatTemp                            exp=0 type=7
+  [1037] RW Circuit5name                                      exp=0 type=12
+  [1038] R  Circuit5active                                    exp=0 type=4
+  [1039] RW Circuit5userCor                                   exp=0 type=1
+  [1040] RW Circuit5BaseTemp                                  exp=0 type=4
+  [1041] RW Circuit5MixerCoolBaseTemp                C        exp=0 type=4
+  [1042] R                                                    exp=0 type=4
+  [1043] R                                                    exp=0 type=4
+  [1044] R                                                    exp=0 type=4
+  [1045] R                                                    exp=0 type=4
+  [1046] R                                                    exp=0 type=4
+  [1047] RW decreaseSetTemp                          C        exp=0 type=4
+  [1048] RW PID comp, min control                             exp=0 type=7
+  [1049] RW PID comp. max control                             exp=0 type=7
+  [1050] RW PID comp. min control change                      exp=0 type=7
+  [1051] RW PID comp. max control change                      exp=0 type=7
+  [1052] RW PID comp. start speed                             exp=0 type=4
+  [1053] RW PID comp. time                                    exp=0 type=7
+  [1054] RW ModBus_OnOff                                      exp=0 type=4
+  [1055] RW MOD_ON_OFF                                        exp=0 type=5
+  [1056] RW MOD_Mode_settings                                 exp=0 type=5
+  [1057] RW MOD_Temperature_settings                          exp=0 type=5
+  [1058] RW MOD_Time_hour                                     exp=0 type=5
+  [1059] RW MOD_Time_minute                                   exp=0 type=5
+  [1060] RW MOD_Function_setting                              exp=0 type=5
+  [1061] RW MOD_T5s                                           exp=0 type=5
+  [1062] RW MOD_Hydraulic_module_Ts                           exp=0 type=5
+  [1063] RW MOD_Curve_selection                               exp=0 type=5
+  [1064] RW MOD_Forced_DHW                                    exp=0 type=5
+  [1065] RW MOD_Forced_TBH                                    exp=0 type=5
+  [1066] RW MOD_Forced_IBH1                                   exp=0 type=5
+  [1067] RW MOD_Forced_IHB2                                   exp=0 type=5
+  [1068] RW MOD_T_pumpDHW                                     exp=0 type=5
+  [1069] RW MOD_Testing_mode                                  exp=0 type=5
+  [1070] RW MOD_Testing_frequency                             exp=0 type=5
+  [1071] RW MOD_Testing_fan_speed                             exp=0 type=5
+  [1072] RW MOD_Testing_valve_opening_degree                  exp=0 type=5
+  [1073] RW MOD_Heating_running_time_of_ability_test          exp=0 type=5
+  [1074] RW MOD_Defrosting_running_time                       exp=0 type=5
+  [1075] RW MOD_Test_run                                      exp=0 type=5
+  [1076] RW MOD_Test_run_step                                 exp=0 type=5
+  [1077] RW MOD_Wire_controller_Ta_temperature                exp=0 type=5
+  [1078] RW MOD_Appliance_type                                exp=0 type=5
+  [1079] RW MOD_Cooling_settings_upper_temperature_limit          exp=0 type=5
+  [1080] RW MOD_Cooling_settings_lower_temperature_limit          exp=0 type=5
+  [1081] RW MOD_Cooling_settings_default_value                exp=0 type=5
+  [1082] RW MOD_Heating_settings_upper_temperature_limit          exp=0 type=5
+  [1083] RW MOD_Heating_settings_lower_temperature_limit          exp=0 type=5
+  [1084] RW MOD_Heating_settings_default_value                exp=0 type=5
+  [1085] RW MOD_DHW_Settings_lower_temperature_limit          exp=0 type=5
+  [1086] RW MOD_DHW_settings_lower_temperature_limit          exp=0 type=5
+  [1087] RW MOD_DHW_settings_default_value                    exp=0 type=5
+  [1088] RW MOD_Parameter_settings_1                          exp=0 type=5
+  [1089] RW MOD_Parameter_settings_2                          exp=0 type=5
+  [1090] RW MOD_dT5_On                                        exp=0 type=5
+  [1091] RW MOD_dT1S5                                         exp=0 type=5
+  [1092] RW MOD_T_Interval_DHW                                exp=0 type=5
+  [1093] RW MOD_T4DHWmax                                      exp=0 type=5
+  [1094] RW MOD_T4DHWmin                                      exp=0 type=2
+  [1095] RW MOD_t_TBH_delay                                   exp=0 type=5
+  [1096] RW MOD_dT5S_TBH_off                                  exp=0 type=5
+  [1097] RW MOD_T4_TBH_on                                     exp=0 type=5
+  [1098] RW MOD_T5s_DI                                        exp=0 type=5
+  [1099] RW MOD_t_DI_max                                      exp=0 type=5
+  [1110] RW MOD_T4hmin                                        exp=0 type=2
+  [1111] RW MOD_T4_IBH_on                                     exp=0 type=2
+  [1112] RW MOD_dT1_IBH_on                                    exp=0 type=2
+  [1113] RW MOD_t_IBH_delay                                   exp=0 type=2
+  [1114] RW MOD_t_IBH12_delay                                 exp=0 type=2
+  [1115] RW MOD_T4_AHS_on                                     exp=0 type=5
+  [1116] RW MOD_dT1_AHS_on                                    exp=0 type=5
+  [1117] RW MOD_dT1_AHS_off                                   exp=0 type=5
+  [1118] RW MOD_t_AHS_delay                                   exp=0 type=5
+  [1119] RW MOD_t_DHWHP_max                                   exp=0 type=5
+  [1120] RW MOD_t_DHWHP_restrict                              exp=0 type=5
+  [1121] RW MOD_T4autocmin                                    exp=0 type=5
+  [1122] RW MOD_T4autohmax                                    exp=0 type=5
+  [1123] RW MOD_T1S_HA_H                                      exp=0 type=5
+  [1124] RW MOD_T5S_HA_DHW                                    exp=0 type=5
+  [1125] RW MOD_ECO_Cool_flow_temp_set                        exp=0 type=5
+  [1126] RW MOD_ECO_cool_room_temp_set                        exp=0 type=5
+  [1127] RW MOD_ECO_heat_flow_temp_set                        exp=0 type=5
+  [1128] RW MOD_ECO_heat_room_temp_set                        exp=0 type=5
+  [1129] RW MOD_Comfort_cool_flow_temp_set                    exp=0 type=5
+  [1130] RW MOD_Comfort_cool_room_temp_set                    exp=0 type=5
+  [1131] RW MOD_Comfort_heat_flow_temp_set                    exp=0 type=5
+  [1132] RW MOD_Comfort_heat_room_temp_set                    exp=0 type=5
+  [1133] RW MOD_t_dryup                                       exp=0 type=5
+  [1134] RW MOD_t_drypeak                                     exp=0 type=5
+  [1135] RW MOD_t_drydown                                     exp=0 type=5
+  [1136] RW MOD_T_drypeak                                     exp=0 type=5
+  [1137] RW MOD_t_firstFH                                     exp=0 type=5
+  [1138] RW MOD_T1S                                           exp=0 type=5
+  [1139] RW MOD_delta_T1                                      exp=0 type=5
+  [1170] R  MOD_Load_output                                   exp=0 type=5
+  [1171] R  MOD_T1                                            exp=0 type=2
+  [1172] R  MOD_T1B                                           exp=0 type=2
+  [1173] R  MOD_T2                                            exp=0 type=2
+  [1174] R  MOD_T2B                                           exp=0 type=2
+  [1175] R  MOD_T5                                            exp=0 type=2
+  [1176] R  MOD_Ta                                            exp=0 type=2
+  [1177] R  MOD_Current_1                                     exp=0 type=5
+  [1178] R  MOD_Current_2                                     exp=0 type=5
+  [1179] R  MOD_HP                                            exp=0 type=5
+  [1180] R  MOD_Pressure_value_1                              exp=0 type=5
+  [1181] R  MOD_Pressure_value_2                              exp=0 type=5
+  [1182] R  MOD_Sanction_temperature                          exp=0 type=2
+  [1183] R  MOD_Unit_Type                                     exp=0 type=5
+  [1184] R  RO_ON_OFF                                         exp=0 type=5
+  [1185] R  RO_Mode_settings                                  exp=0 type=5
+  [1186] R  RO_Temperature_settings                           exp=0 type=5
+  [1187] R  RO_Parameter_settings_1                           exp=0 type=5
+  [1188] R  RO_Parameter_settings_2                           exp=0 type=5
+  [1189] RW Modval134                                         exp=0 type=5
+  [1190] RW Modval135                                         exp=0 type=5
+  [1191] RW Modval136                                         exp=0 type=5
+  [1192] RW Modval137                                         exp=0 type=5
+  [1193] RW Modval138                                         exp=0 type=5
+  [1194] RW Modval139                                         exp=0 type=5
+  [1195] RW Modval140                                         exp=0 type=5
+  [1196] RW Modval141                                         exp=0 type=5
+  [1197] RW Modval142                                         exp=0 type=5
+  [1198] RW Modval143                                         exp=0 type=5
+  [1199] RW Modval144                                         exp=0 type=5
+  [1210] RW pump3_address                                     exp=0 type=4
+  [1211] RW pump4_address                                     exp=0 type=4
+  [1212] RW pump5_address                                     exp=0 type=4
+  [1213] R  centrometal pump comm states                      exp=0 type=5
+  [1214] RW centrometal disinfection                          exp=0 type=4
+  [1215] R  em                                                exp=0 type=6
+  [1216] R  centrometal alarms                                exp=0 type=5
+  [1217] RW mbusPumpSource                                    exp=0 type=4
+  [1218] R  em                                                exp=0 type=6
+  [1219] R  em                                                exp=0 type=6
+  [1220] R  em                                                exp=0 type=6
+  [1221] RW Work state set pump1                              exp=0 type=4
+  [1222] RW Work state set pump2                              exp=0 type=4
+  [1223] RW Work state set pump3                              exp=0 type=4
+  [1224] RW Work state set pump4                              exp=0 type=4
+  [1225] RW Work state set pump5                              exp=0 type=4
+  [1226] RW MOD_ON_OFF2                                       exp=0 type=5
+  [1227] RW MOD_ON_OFF3                                       exp=0 type=5
+  [1228] RW MOD_ON_OFF4                                       exp=0 type=5
+  [1229] RW MOD_ON_OFF5                                       exp=0 type=5
+  [1230] R  MOD_Load_output2                                  exp=0 type=5
+  [1231] R  MOD_Load_output3                                  exp=0 type=5
+  [1232] R  MOD_Load_output4                                  exp=0 type=5
+  [1233] R  MOD_Load_output5                                  exp=0 type=5
+  [1234] R  MOD_Fan_speed2                                    exp=0 type=5
+  [1235] R  MOD_Fan_speed3                                    exp=0 type=5
+  [1236] R  MOD_Fan_speed4                                    exp=0 type=5
+  [1237] R  MOD_Fan_speed5                                    exp=0 type=5
+  [1238] R  MOD_water_inlet_temp2                             exp=0 type=2
+  [1239] R  MOD_water_outlet_temp2                            exp=0 type=2
+  [1240] R  MOD_water_inlet_temp3                             exp=0 type=2
+  [1241] R  MOD_water_outlet_temp3                            exp=0 type=2
+  [1242] R  MOD_water_inlet_temp4                             exp=0 type=2
+  [1243] R  MOD_water_outlet_temp4                            exp=0 type=2
+  [1244] R  MOD_water_inlet_temp5                             exp=0 type=2
+  [1245] R  MOD_water_outlet_temp5                            exp=0 type=2
+  [1246] R  MOD_status_pump2_bit1                             exp=0 type=5
+  [1247] R  MOD_status_pump2_bit2                             exp=0 type=5
+  [1248] R  MOD_status_pump3_bit1                             exp=0 type=5
+  [1249] R  MOD_status_pump3_bit2                             exp=0 type=5
+  [1250] R  MOD_status_pump4_bit1                             exp=0 type=5
+  [1251] R  MOD_status_pump4_bit2                             exp=0 type=5
+  [1252] R  MOD_status_pump5_bit1                             exp=0 type=5
+  [1253] R  MOD_status_pump5_bit2                             exp=0 type=5
+  [1254] R  CentrometalCommunicationState                     exp=0 type=6
+  [1255] R  HeatPumpMinSetPoint                               exp=0 type=4
+  [1256] R  HeatPumpMaxSetPint                                exp=0 type=4
+  [1257] RW analog boiler control settings                    exp=0 type=6
+  [1258] R  analog boiler control state                       exp=0 type=6
+  [1259] R  analog boiler control control                     exp=0 type=7
+  [1270] R  cascade pump should run                           exp=0 type=6
+  [1271] R  cascade pump reserve for dhw                      exp=0 type=6
+  [1272] R  cascade pump should run for buffer counter          exp=0 type=4
+  [1273] R  cascade pump should run for dhw counter           exp=0 type=4
+  [1274] R  cascade pump  stop for buffer                     exp=0 type=4
+  [1275] R  cascade pump  stop for dhw                        exp=0 type=4
+  [1276] R  cascade time work buffer                          exp=0 type=6
+  [1277] R  cascade time work dhw                             exp=0 type=6
+  [1278] R  cascade hp av. for buffer                         exp=0 type=5
+  [1279] R  cascade hp av. for dhw                            exp=0 type=5
+  [1280] RW cascade controller group1                         exp=0 type=5
+  [1281] RW cascade controller group2                         exp=0 type=5
+  [1282] RW cascade controller group3                         exp=0 type=5
+  [1283] RW cascade buffer delay start 2                      exp=0 type=5
+  [1284] RW cascade buffer delay start 3                      exp=0 type=5
+  [1285] RW cascade buffer delay start 4                      exp=0 type=5
+  [1286] RW cascade buffer delay start 5                      exp=0 type=5
+  [1287] RW cascade buffer delay start 6                      exp=0 type=5
+  [1288] RW cascade dhw delay start 2                         exp=0 type=5
+  [1289] RW cascade dhw delay start 3                         exp=0 type=5
+  [1290] RW cascade dhw delay start 4                         exp=0 type=5
+  [1291] RW cascade dhw delay start 5                         exp=0 type=5
+  [1292] RW cascade dhw delay start 6                         exp=0 type=5
+  [1293] RW cascade buffer temp. stop 1                       exp=0 type=7
+  [1294] RW cascade buffer temp. stop 2                       exp=0 type=7
+  [1295] RW cascade buffer temp. stop 3                       exp=0 type=7
+  [1296] RW cascade buffer temp. stop 4                       exp=0 type=7
+  [1297] RW cascade buffer temp. stop 5                       exp=0 type=7INFO:gm3.transport:Serial disconnected
+
+  [1298] RW cascade dhw temp. stop 1                          exp=0 type=7
+  [1299] RW cascade dhw temp. stop 2                          exp=0 type=7
+  [1300] RW cascade dhw temp. stop 3                          exp=0 type=7
+  [1301] RW cascade dhw temp. stop 4                          exp=0 type=7
+  [1302] RW cascade dhw temp. stop 5                          exp=0 type=7
+  [1303] RW Count time elements erase                         exp=0 type=4
+  [1304] R  Count time elements second1                       exp=0 type=6
+  [1305] R  Count time elements second2                       exp=0 type=6
+  [1306] R  Count time elements second3                       exp=0 type=6
+  [1307] R  Count time elements second4                       exp=0 type=6
+  [1308] R  Count time elements second5                       exp=0 type=6
+  [1309] R  Count time elements second6                       exp=0 type=6
+  [1310] R  Count time elements second7                       exp=0 type=6
+  [1311] R  Count time elements second8                       exp=0 type=6
+  [1312] R  Count time elements second9                       exp=0 type=6
+  [1313] R  Count time elements second10                      exp=0 type=6
+  [1314] R  counter on-off 1                                  exp=0 type=6
+  [1315] R  counter on-off 2                                  exp=0 type=6
+  [1316] R  counter on-off 3                                  exp=0 type=6
+  [1317] R  counter on-off 4                                  exp=0 type=6
+  [1318] R  counter on-off 5                                  exp=0 type=6
+  [1319] R  counter on-off 6                                  exp=0 type=6
+  [1320] R  counter on-off 7                                  exp=0 type=6
+  [1321] R  counter on-off 8                                  exp=0 type=6
+  [1322] R  counter on-off 9                                  exp=0 type=6
+  [1323] R  counter on-off 10                                 exp=0 type=6
+  [1324] R  Count time elements minute1                       exp=0 type=6
+  [1325] R  Count time elements minute2                       exp=0 type=6
+  [1326] R  Count time elements minute3                       exp=0 type=6
+  [1327] R  Count time elements minute4                       exp=0 type=6
+  [1328] R  Count time elements minute5                       exp=0 type=6
+  [1329] R  Count time elements minute6                       exp=0 type=6
+  [1330] R  Count time elements minute7                       exp=0 type=6
+  [1331] R  Count time elements minute8                       exp=0 type=6
+  [1332] R  Count time elements minute9                       exp=0 type=6
+  [1333] R  Count time elements minute10                      exp=0 type=6
+  [1334] RW heatPump help state                               exp=0 type=6
+  [1335] RW heatPump PumpNumber                               exp=0 type=1
+  [1336] R  pump X onOff (reg0)                               exp=0 type=2
+  [1337] R  settings on pump x (reg1)                         exp=0 type=2
+  [1338] RW Function_setting pump x                           exp=0 type=2
+  [1339] RW t interval C pump x                               exp=0 type=2
+  [1340] RW dT1SC pump x                                      exp=0 type=2
+  [1341] RW T4cmax pump x                                     exp=0 type=2
+  [1342] RW T4cmin pump x                                     exp=0 type=2
+  [1343] RW t interval H pump x                               exp=0 type=2
+  [1344] RW dT1SH pump x                                      exp=0 type=2
+  [1345] RW T4hmax pump x                                     exp=0 type=2
+  [1346] RW T4hmin pump x                                     exp=0 type=2
+  [1347] RW T4 IBH on pump x                                  exp=0 type=2
+  [1348] RW dT1 IBH on pump x                                 exp=0 type=2
+  [1349] RW IBH delay pump x                                  exp=0 type=2
+  [1350] RW IBH12 delay pump x                                exp=0 type=2
+  [1351] RW Parameter settings 2 pump x                       exp=0 type=2
+  [1352] R  T1B pump x                                        exp=0 type=2
+  [1353] R  Operating frequency pump x                        exp=0 type=2
+  [1354] R  ODU VOLTAGE pump x                                exp=0 type=2
+  [1355] R  PMV opening degree pump x                         exp=0 type=2
+  [1356] R  Fan speed pump x                                  exp=0 type=2
+  [1357] R  Pressure value 1 pump x                           exp=0 type=2
+  [1358] R  Pressure value 2 pump x                           exp=0 type=2
+  [1359] R  Load output pump x                                exp=0 type=2
+  [1360] R  T1 pump x                                         exp=0 type=2
+  [1361] R  T2 pump x                                         exp=0 type=2
+  [1362] R  T2B pump x                                        exp=0 type=2
+  [1363] R  water inlet temp x                                exp=0 type=2
+  [1364] R  water outlet temp x                               exp=0 type=2
+  [1365] R  T3 temperature pump x                             exp=0 type=2
+  [1366] R  T4 temperature pump x                             exp=0 type=2
+  [1367] R  discharge temperature pump x                      exp=0 type=2
+  [1368] R  Saturation temperature pump x                     exp=0 type=2
+  [1369] R  T4 AHS on pump x                                  exp=0 type=2
+  [1370] R  PUMP2 Current error                               exp=0 type=4
+  [1371] R  PUMP2 Error 1                                     exp=0 type=4
+  [1372] R  PUMP2 Error 2                                     exp=0 type=4
+  [1373] R  PUMP2 Error 3                                     exp=0 type=4
+  [1374] R  PUMP3 Current error                               exp=0 type=4
+  [1375] R  PUMP3 Error 1                                     exp=0 type=4
+  [1376] R  PUMP3 Error 2                                     exp=0 type=4
+  [1377] R  PUMP3 Error 3                                     exp=0 type=4
+  [1378] R  PUMP4 Current error                               exp=0 type=4
+  [1379] R  PUMP4 Error 1                                     exp=0 type=4

@@ -1,5 +1,5 @@
 """
-ecoMAX Reader — hybrid approach for ecoMAX 360i.
+CMCU Reader — hybrid approach for Centrometal control units.
 
 READS:  Passive broadcast parsing — fast, all temps as proper IEEE 754 floats.
 WRITES: Active GM3 commands via PING registration + CMD_WRITE_FORCE.

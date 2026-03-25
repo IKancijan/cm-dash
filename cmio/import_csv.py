@@ -3,7 +3,7 @@ econet24 CSV Import — imports historical data exported from econet24.com into 
 
 Users migrating from econet24.com can export their device telemetry as CSV,
 then use this script to import it into the CM-Dash Firestore database.
-Imported data uses the same collection structure as the live polling service.
+Imported data uses the same collection structure as CMIO.
 
 Usage:
     python import_csv.py <csv_file>                        # device ID from filename
@@ -40,7 +40,7 @@ logger = logging.getLogger("csv-import")
 # ---------------------------------------------------------------------------
 # Column mapping: econet24 CSV header → normalized Firestore field name.
 #
-# Fields that match ecomax_reader.py sensor names are mapped directly.
+# Fields that match cmcu_reader.py sensor names are mapped directly.
 # HP-specific fields get an hp_ prefix to avoid future collisions.
 # ---------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ COLUMN_MAP = {
     # Timestamp (special handling)
     "Time": "__timestamp__",
 
-    # Temperature sensors — matching ecomax_reader.py names
+    # Temperature sensors — matching cmcu_reader.py names
     "Outdoor sensor": "outside_temp",
     "Buffer lower temp.": "lower_buffer_temp",
     "Buffer upper temp.": "upper_buffer_temp",
@@ -230,7 +230,7 @@ def dry_run_report(
 
     print("\n--- Field names ---")
     for f in field_names:
-        source = "ecomax_reader" if f in {
+        source = "cmcu_reader" if f in {
             "outside_temp", "lower_buffer_temp", "upper_buffer_temp",
             "water_heater_temp", "heating_temp", "return_temp",
         } else "hp_specific"

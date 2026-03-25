@@ -1,4 +1,4 @@
-"""GM3 broadcast parser — decodes the continuous data stream from ecoMAX 360i.
+"""GM3 broadcast parser — decodes the continuous data stream from Centrometal control units.
 
 The controller broadcasts all values in a cycle of frame pairs:
   0x40 (header) — 3 bytes: marker + offset(2 LE)

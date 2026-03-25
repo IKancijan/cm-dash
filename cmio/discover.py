@@ -1,8 +1,8 @@
 """
-Auto-discovery — scan the ecoMAX 360i for all available parameters.
+Auto-discovery — scan the CMCU for all available parameters.
 
 Run this ONCE when setting up a new device to generate device_map.json.
-That file is then used by the polling service to know which parameters to read.
+That file is then used by CMIO to know which parameters to read.
 
 Requires PING registration with a unique src address (default: 200).
 
