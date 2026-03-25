@@ -147,13 +147,15 @@ async def collect_all(
             if not resp:
                 break
             if resp.cmd == RESP_PING and resp.src == 1:
-                controller_info = parse_ping_response(resp.data)
+                controller_ping = parse_ping_response(resp.data)
+                # Merge broadcast info into the controller's ecosystem entry
                 bus_devices[1] = {
                     "address": 1,
                     "type": "controller",
-                    **controller_info,
+                    **info,  # firmware_version, hardware_version, serial_number, etc.
+                    **controller_ping,  # manufacturer, model, protocol_version
                 }
-                logger.info("  Controller: %s", controller_info.get("model", "unknown"))
+                logger.info("  Controller: %s", controller_ping.get("model", "unknown"))
                 break
 
     finally:
@@ -169,11 +171,14 @@ async def collect_all(
 
 def write_to_firestore(
     device_id: str,
-    info: dict,
     ecosystem: list[dict],
     credentials_path: str,
 ) -> None:
-    """Write device info + ecosystem to Firestore at devices/{device_id}.info."""
+    """Write device info to Firestore at devices/{device_id}.info.
+
+    Controller info (firmware, hardware, serial) lives inside the
+    controller's ecosystem entry — not duplicated at the top level.
+    """
     from firebase_push import init_firebase
     from firebase_admin import firestore
 
@@ -183,7 +188,6 @@ def write_to_firestore(
 
     doc = {
         "info": {
-            **info,
             "device_id": device_id,
             "registered_at": datetime.now(timezone.utc).isoformat(),
             "ecosystem": ecosystem,
@@ -218,8 +222,6 @@ def main():
     if not info:
         sys.exit(1)
 
-    print("\nDevice info:")
-    print(json.dumps(info, indent=2))
     print(f"\nEcosystem ({len(ecosystem)} device(s)):")
     print(json.dumps(ecosystem, indent=2))
 
@@ -231,7 +233,7 @@ def main():
         logger.error("FIREBASE_CREDENTIALS_PATH not set. Cannot write to Firestore.")
         sys.exit(1)
 
-    write_to_firestore(device_id, info, ecosystem, credentials_path)
+    write_to_firestore(device_id, ecosystem, credentials_path)
     print(f"\nWritten to devices/{device_id}.info in Firestore.")
 
 
