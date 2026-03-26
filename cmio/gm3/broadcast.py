@@ -43,27 +43,27 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # ADCA/ADCB sensors — controller's analog inputs (float °C)
     # 999.0 = sensor not connected (filtered out automatically)
     #
-    # Mapping verified against panel "Data scan" CSV export (2026-03-26)
-    # Panel #5:  CWU current temp = 10.67  → ADCA6 (idx 37) = 10.74 ✓
-    # Panel #46: Circuit 2 current = 15.63 → ADCA5 (idx 36) = 15.45 ✓
-    # Panel #35: Buffer upper = 999        → ADCA0 (idx 31) = 999   ✓
+    # VERIFIED against simultaneous panel CSV + broadcast capture (2026-03-26 17:33)
+    # Panel #1:  Weather temp    = 3.24  → idx 37 = 3.16 ✓
+    # Panel #5:  CWU current     = 10.65 → idx 34 = 10.63 ✓
+    # Panel #46: Circuit 2 curr  = 15.43 → idx 32 = 15.41 ✓
+    # Panel #37: Crossover temp  = 12.61 → idx 36 = 12.50 ✓
     # =====================================================================
-    31: ("water_heater_temp", "float", "sensor"),      # ADCA0 — panel #5 CWU (not connected: 999)
-    32: ("upper_buffer_temp", "float", "sensor"),      # ADCA1 — panel #35 buffer upper (not connected: 999)
+    31: ("water_heater_temp", "float", "sensor"),      # ADCA0 — panel #35 buffer upper (not connected: 999)
+    32: ("circuit2_current_temp", "float", "sensor"),  # ADCA1 — panel #46 Circuit 2 current temp
     33: ("lower_buffer_temp", "float", "sensor"),      # ADCA2 — panel #36 buffer lower (not connected: 999)
-    34: ("hp_water_inlet_temp", "float", "sensor"),    # ADCA3 — panel #23 Water inlet temp
-    35: ("hp_water_outlet_temp", "float", "sensor"),   # ADCA4 — panel #24 Water outlet temp (not connected: 999)
-    36: ("circuit2_flow_temp", "float", "sensor"),     # ADCA5 — panel #46 Circuit 2 current temp
-    37: ("cwu_temp", "float", "sensor"),               # ADCA6 — panel #5 CWU current temp
+    34: ("cwu_current_temp", "float", "sensor"),       # ADCA3 — panel #5 CWU current temp
+    35: ("hp_water_outlet_temp", "float", "sensor"),   # ADCA4 — panel #24 Water outlet (not connected: 999)
+    36: ("crossover_temp_heating", "float", "sensor"), # ADCA5 — panel #37 Preset crossover temp (heating)
+    37: ("weather_temp", "float", "sensor"),           # ADCA6 — panel #1 Weather temp (OUTSIDE)
     # 38: ADCA7 — not connected
-    39: ("circuit1_flow_temp", "float", "sensor"),     # ADCB0 — panel #43 Circuit 1 current temp (not connected: 999)
+    39: ("circuit1_current_temp", "float", "sensor"),  # ADCB0 — panel #43 Circuit 1 current temp (not connected: 999)
 
     # =====================================================================
     # Calculated / target temps (block 0, indices 50-90)
     # WARNING: indices in this range shift when compressor toggles on/off.
     # Block change detection invalidates these during transitions.
     # =====================================================================
-    54: ("circuit2_calc_setpoint", "float", "sensor"), # panel #45 Circuit 2 calculated setpoint
     82: ("target_room_temp", "float", "sensor"),       # Room/comfort setpoint
 
     # =====================================================================
@@ -78,7 +78,6 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # =====================================================================
     504: ("current_offset", "float", "sensor"),        # currentoffset (°C)
     524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat at panel addr 100
-    612: ("current_flow", "float", "sensor"),          # panel #19 Water flow rate
 
     # =====================================================================
     # HP metrics — compressor, fan, pressures (block 1100+, always present)
@@ -89,7 +88,7 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1146: ("hp_valve_step", "word", "sensor"),         # panel #15 Flap valve step
     1180: ("hp_high_pressure", "word", "sensor"),      # panel #17 Valve 1 pressure (kPa)
     1181: ("hp_low_pressure", "word", "sensor"),       # panel #18 Valve 2 pressure (kPa)
-    1205: ("heating_power", "word", "sensor"),         # panel #19 Load output (W)
+    1206: ("hp_flap_valve_step", "word", "sensor"),    # panel #15 Flap valve step (480 in CSV)
     1207: ("hp_fan_rpm", "word", "sensor"),            # panel #16 Fan speed (RPM)
 
     # =====================================================================
@@ -233,11 +232,15 @@ class BroadcastReader:
         # Derive heating_pump from compressor state
         data["heating_pump"] = freq is not None and freq > 0
 
-        # Derive outside_temp from HP module T4 sensor (panel #26)
-        # This is the definitive outside temperature — NOT from ADCA channels
-        t4 = self._sensors.get("hp_t4_outdoor_temp")
-        if t4 is not None:
-            data["outside_temp"] = t4
+        # Derive outside_temp: primary = weather_temp (idx 37, panel #1)
+        # Fallback = hp_t4_outdoor_temp (module sensor, whole °C only)
+        wt = self._sensors.get("weather_temp")
+        if wt is not None:
+            data["outside_temp"] = wt
+        else:
+            t4 = self._sensors.get("hp_t4_outdoor_temp")
+            if t4 is not None:
+                data["outside_temp"] = t4
 
         return data
 
