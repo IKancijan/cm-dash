@@ -39,64 +39,78 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     12: ("board_revision", "str", "info"),
     13: ("firmware_date", "str", "info"),
 
-    # --- Temperatures (ADCA0-ADCA7 converted to °C) ---
+    # =====================================================================
+    # ADCA/ADCB sensors — controller's analog inputs (float °C)
     # 999.0 = sensor not connected (filtered out automatically)
-    # Field names match cm-dash-web DeviceSnapshot interface
-    31: ("water_heater_temp", "float", "sensor"),      # DHW / CWU (ADCA0)
-    32: ("upper_buffer_temp", "float", "sensor"),       # Buffer tank upper (ADCA1)
-    33: ("lower_buffer_temp", "float", "sensor"),       # Buffer tank lower (ADCA2)
-    34: ("hp_water_inlet_temp", "float", "sensor"),     # HP water inlet / clutch (ADCA3)
-    35: ("hp_water_outlet_temp", "float", "sensor"),    # HP water outlet / supply (ADCA4)
-    36: ("circuit2_flow_temp", "float", "sensor"),      # Circuit 2 flow (ADCA5)
-    37: ("outside_temp", "float", "sensor"),             # Outside temp (ADCA6) — stable, doesn't shift on state change
+    #
+    # Mapping verified against panel "Data scan" CSV export (2026-03-26)
+    # Panel #5:  CWU current temp = 10.67  → ADCA6 (idx 37) = 10.74 ✓
+    # Panel #46: Circuit 2 current = 15.63 → ADCA5 (idx 36) = 15.45 ✓
+    # Panel #35: Buffer upper = 999        → ADCA0 (idx 31) = 999   ✓
+    # =====================================================================
+    31: ("water_heater_temp", "float", "sensor"),      # ADCA0 — panel #5 CWU (not connected: 999)
+    32: ("upper_buffer_temp", "float", "sensor"),      # ADCA1 — panel #35 buffer upper (not connected: 999)
+    33: ("lower_buffer_temp", "float", "sensor"),      # ADCA2 — panel #36 buffer lower (not connected: 999)
+    34: ("hp_water_inlet_temp", "float", "sensor"),    # ADCA3 — panel #23 Water inlet temp
+    35: ("hp_water_outlet_temp", "float", "sensor"),   # ADCA4 — panel #24 Water outlet temp (not connected: 999)
+    36: ("circuit2_flow_temp", "float", "sensor"),     # ADCA5 — panel #46 Circuit 2 current temp
+    37: ("cwu_temp", "float", "sensor"),               # ADCA6 — panel #5 CWU current temp
     # 38: ADCA7 — not connected
-    39: ("circuit1_flow_temp", "float", "sensor"),       # Circuit 1 flow (ADCB0)
+    39: ("circuit1_flow_temp", "float", "sensor"),     # ADCB0 — panel #43 Circuit 1 current temp (not connected: 999)
 
-    # --- Calculated / target temps ---
-    # 53: removed — return_temp duplicate of circuit2_flow_temp (index 36)
-    # 56: removed — supply_temp duplicate of upper_buffer_temp (index 32)
-    # 58: removed — outside_temp calculated, unreliable during compressor on/off transitions
-    54: ("target_supply_temp", "float", "sensor"),      # Supply setpoint
-    82: ("target_room_temp", "float", "sensor"),        # Room/comfort setpoint
+    # =====================================================================
+    # Calculated / target temps (block 0, indices 50-90)
+    # WARNING: indices in this range shift when compressor toggles on/off.
+    # Block change detection invalidates these during transitions.
+    # =====================================================================
+    54: ("circuit2_calc_setpoint", "float", "sensor"), # panel #45 Circuit 2 calculated setpoint
+    82: ("target_room_temp", "float", "sensor"),       # Room/comfort setpoint
 
-    # --- Work states (block 100) ---
+    # =====================================================================
+    # Work states (block 100)
     # Values: 0=Off, 1=Comfort, 2=Eco, 3=Auto
-    139: ("heating_work_state", "byte", "sensor"),     # Active circuit work state
+    # =====================================================================
+    139: ("heating_work_state", "byte", "sensor"),     # panel #2 Work state (Winter/Summer)
 
-    # --- Heat pump operational ---
-    # Verified against device_map_full.json parameter names
-    502: ("compressor_speed", "float", "sensor"),      # compressorspeed (FLOAT, %)
-    504: ("current_offset", "float", "sensor"),        # currentoffset (FLOAT, °C)
-    524: ("thermostat_temp_circuit2", "float", "sensor"),  # thermostat_100 — room thermostat at panel addr 100
-    612: ("current_flow", "float", "sensor"),          # currentflow (FLOAT) — water flow rate
+    # =====================================================================
+    # Heat pump operational (blocks 400-600)
+    # Only present when HP module is active
+    # =====================================================================
+    504: ("current_offset", "float", "sensor"),        # currentoffset (°C)
+    524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat at panel addr 100
+    612: ("current_flow", "float", "sensor"),          # panel #19 Water flow rate
 
-    # 518: removed — was "lackflowmax" (flow sensor threshold), NOT compressor offset
-    # 636: removed — was "em_636" (unnamed DWORD debug counter), NOT discharge temp
-    # 639: removed — was "em_639" (unnamed DWORD debug counter), NOT suction temp
-    # 315: removed — mixer2valveposition, mixer inactive so value is meaningless
+    # =====================================================================
+    # HP metrics — compressor, fan, pressures (block 1100+, always present)
+    # Panel params: #13 freq, #14 current, #15 valve, #16 fan, #17/#18 pressure
+    # =====================================================================
+    1144: ("hp_compressor_freq", "word", "sensor"),    # panel #13 HP compressor freq (Hz)
+    1145: ("hp_current_amps", "word", "sensor"),       # panel #14 HP compressor current (A)
+    1146: ("hp_valve_step", "word", "sensor"),         # panel #15 Flap valve step
+    1180: ("hp_high_pressure", "word", "sensor"),      # panel #17 Valve 1 pressure (kPa)
+    1181: ("hp_low_pressure", "word", "sensor"),       # panel #18 Valve 2 pressure (kPa)
+    1205: ("heating_power", "word", "sensor"),         # panel #19 Load output (W)
+    1207: ("hp_fan_rpm", "word", "sensor"),            # panel #16 Fan speed (RPM)
 
-    # --- HP metrics (block 1100+, always present) ---
-    1144: ("hp_compressor_freq", "word", "sensor"),    # Compressor frequency Hz (0=off)
-    1145: ("hp_current_amps", "word", "sensor"),       # Compressor current A
-    1146: ("hp_valve_step", "word", "sensor"),         # Expansion valve step
-    1180: ("hp_high_pressure", "word", "sensor"),      # High side pressure kPa
-    1181: ("hp_low_pressure", "word", "sensor"),       # Low side pressure kPa
-    1205: ("heating_power", "word", "sensor"),          # Power W
-    1207: ("hp_fan_rpm", "word", "sensor"),             # Fan speed RPM
+    # =====================================================================
+    # HP module temperatures (block 1100+, raw INT = whole °C)
+    # These come from the HP module's own sensors, NOT the controller ADC.
+    # Verified against panel CSV: T1-T4, T2B, discharge, suction
+    # =====================================================================
+    1149: ("hp_t1_flow_temp", "word", "sensor"),       # panel #20 HP main flow temp (T1)
+    1150: ("hp_t3_temp", "word", "sensor"),            # panel #25 Air heat exchanger temp (T3)
+    1151: ("hp_t4_outdoor_temp", "word", "sensor"),    # panel #26 Outdoor temp (T4) — THE REAL OUTSIDE TEMP
+    1152: ("hp_discharge_temp", "word", "sensor"),     # panel #27 Discharge temp
+    1153: ("hp_water_inlet_temp_mod", "word", "sensor"),  # panel #23 Water inlet (module reading)
+    1154: ("hp_water_outlet_temp_mod", "word", "sensor"), # panel #24 Water outlet (module reading)
+    1155: ("hp_tb1_temp", "word", "sensor"),           # TB1 sensor
+    1156: ("hp_tb2_temp", "word", "sensor"),           # TB2 sensor
+    1157: ("hp_fins_temp", "word", "sensor"),          # panel: evaporator fins surface temp
+    1182: ("hp_suction_temp", "word", "sensor"),       # panel #28 Suction temp
 
-    # --- HP module temperatures (block 1100+, raw INT = whole °C) ---
-    # These come from the heat pump module's own sensors
-    1150: ("hp_t3_temp", "word", "sensor"),             # mod_t3_temperature — evaporator temp
-    1151: ("hp_t4_temp", "word", "sensor"),             # mod_t4_temperature — condenser temp
-    1152: ("hp_discharge_temp", "word", "sensor"),      # mod_discharge_temperature — compressor discharge
-    # 1153: mod_water_inlet_temp — modulation start setting, not a live sensor
-    # 1154: mod_water_outlet_temp — modulation start setting, not a live sensor
-    1155: ("hp_tb1_temp", "word", "sensor"),            # mod_tb1_temp
-    1156: ("hp_tb2_temp", "word", "sensor"),            # mod_tb2_temp
-    1157: ("hp_fins_temp", "word", "sensor"),           # mod_fins_surface_temperature — evaporator fins
-    1182: ("hp_suction_temp", "word", "sensor"),        # mod_sanction_temperature (suction)
-
-    # --- Network info ---
+    # =====================================================================
+    # Network info
+    # =====================================================================
     329: ("econet_firmware", "str", "info"),
 }
 
@@ -218,6 +232,12 @@ class BroadcastReader:
 
         # Derive heating_pump from compressor state
         data["heating_pump"] = freq is not None and freq > 0
+
+        # Derive outside_temp from HP module T4 sensor (panel #26)
+        # This is the definitive outside temperature — NOT from ADCA channels
+        t4 = self._sensors.get("hp_t4_outdoor_temp")
+        if t4 is not None:
+            data["outside_temp"] = t4
 
         return data
 
