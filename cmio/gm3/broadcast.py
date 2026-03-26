@@ -55,7 +55,7 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     34: ("cwu_current_temp", "float", "sensor"),       # ADCA3 — panel #5 CWU current temp
     35: ("hp_water_outlet_temp", "float", "sensor"),   # ADCA4 — panel #24 Water outlet (not connected: 999)
     36: ("crossover_temp_heating", "float", "sensor"), # ADCA5 — panel #37 Preset crossover temp (heating)
-    37: ("weather_temp", "float", "sensor"),           # ADCA6 — panel #1 Weather temp (OUTSIDE)
+    37: ("weather_temp_adc", "float", "sensor"),        # ADCA6 — panel #1 Weather temp (unstable during block shifts, use hp_t4 instead)
     # 38: ADCA7 — not connected
     39: ("circuit1_current_temp", "float", "sensor"),  # ADCB0 — panel #43 Circuit 1 current temp (not connected: 999)
 
@@ -232,15 +232,17 @@ class BroadcastReader:
         # Derive heating_pump from compressor state
         data["heating_pump"] = freq is not None and freq > 0
 
-        # Derive outside_temp: primary = weather_temp (idx 37, panel #1)
-        # Fallback = hp_t4_outdoor_temp (module sensor, whole °C only)
-        wt = self._sensors.get("weather_temp")
-        if wt is not None:
-            data["outside_temp"] = wt
-        else:
-            t4 = self._sensors.get("hp_t4_outdoor_temp")
-            if t4 is not None:
-                data["outside_temp"] = t4
+        # Derive outside_temp from hp_t4_outdoor_temp (HP module, block 1100, stable)
+        # weather_temp_adc (idx 37, ADCA6) is more precise but shifts during block changes
+        t4 = self._sensors.get("hp_t4_outdoor_temp")
+        adc = self._sensors.get("weather_temp_adc")
+        if t4 is not None:
+            # Use T4 as primary (whole °C, but never shifts)
+            # If ADC value is available and close to T4 (+/-2°C), use ADC for precision
+            if adc is not None and abs(adc - t4) <= 2.0:
+                data["outside_temp"] = adc
+            else:
+                data["outside_temp"] = float(t4)
 
         return data
 
