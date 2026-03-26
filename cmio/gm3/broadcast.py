@@ -59,6 +59,10 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     54: ("target_supply_temp", "float", "sensor"),      # Supply setpoint
     82: ("target_room_temp", "float", "sensor"),        # Room/comfort setpoint
 
+    # --- Work states (block 100) ---
+    # Values: 0=Off, 1=Comfort, 2=Eco, 3=Auto
+    139: ("heating_work_state", "byte", "sensor"),     # Active circuit work state
+
     # --- Heat pump operational ---
     # Verified against device_map_full.json parameter names
     502: ("compressor_speed", "float", "sensor"),      # compressorspeed (FLOAT, %)
