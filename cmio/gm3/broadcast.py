@@ -227,13 +227,18 @@ class BroadcastReader:
             **self._sensors,
         }
 
-        # Derive hp1_state from compressor frequency
-        # 0=Off, 1=Heating, 2=Pause, 3=DHW
+        # Derive hp1_state: Off / Pause / Heating
+        # hp_module_state (idx 463): 0=online, 2=offline/fault
+        # hp_compressor_freq (idx 1144): 0=idle, >0=running
         freq = self._sensors.get("hp_compressor_freq", 0)
-        if freq and freq > 0:
-            data["hp1_state"] = 1  # Heating (we can't distinguish DHW yet)
+        hp_module = self._sensors.get("hp_module_state")
+
+        if hp_module is not None and hp_module != 0:
+            data["hp1_state"] = "off"
+        elif freq and freq > 0:
+            data["hp1_state"] = "heating"
         else:
-            data["hp1_state"] = 0  # Off
+            data["hp1_state"] = "pause"
 
         # Derive heating_pump from compressor state
         data["heating_pump"] = freq is not None and freq > 0
