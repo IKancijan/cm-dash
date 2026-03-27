@@ -18,6 +18,9 @@ import asyncio
 import logging
 import struct
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from gm3.transport import GM3SerialTransport
 from gm3.broadcast import parse_broadcast_payload, BROADCAST_MAP

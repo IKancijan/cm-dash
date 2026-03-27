@@ -18,6 +18,9 @@ import asyncio
 import json
 import logging
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from gm3.const import ADDR_BOILER, ADDR_PI
 from gm3.transport import GM3SerialTransport
@@ -88,7 +91,8 @@ def main():
     parser = argparse.ArgumentParser(description="CMCU Parameter Discovery")
     parser.add_argument("--port", default="/dev/ttyUSB0", help="Serial port")
     parser.add_argument("--baudrate", type=int, default=115200, help="Baudrate")
-    parser.add_argument("--output", default="device_map.json", help="Output file")
+    default_output = str(Path(__file__).parent / "results" / "discover" / "device_map.json")
+    parser.add_argument("--output", default=default_output, help="Output file")
     parser.add_argument("--max-index", type=int, default=1500, help="Max param index")
     parser.add_argument("--src", type=int, default=ADDR_PI, help="Our address on the bus")
     args = parser.parse_args()

@@ -11,6 +11,7 @@ Usage:
 import argparse
 import json
 import sys
+from pathlib import Path
 
 # Parameter IDs to always include (the important ones)
 INCLUDE_IDS = {
@@ -91,8 +92,9 @@ INCLUDE_KEYWORDS = [
 
 def main():
     parser = argparse.ArgumentParser(description="Filter device map for dashboard")
-    parser.add_argument("--input", default="device_map_full.json", help="Full discovery output")
-    parser.add_argument("--output", default="device_map.json", help="Filtered output")
+    cmio_dir = str(Path(__file__).parent.parent)
+    parser.add_argument("--input", default=f"{cmio_dir}/device_map_full.json", help="Full discovery output")
+    parser.add_argument("--output", default=f"{cmio_dir}/device_map.json", help="Filtered output")
     args = parser.parse_args()
 
     with open(args.input) as f:
