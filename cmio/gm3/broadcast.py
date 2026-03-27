@@ -73,6 +73,12 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     139: ("heating_work_state", "byte", "sensor"),     # panel #2 Work state (Winter/Summer)
 
     # =====================================================================
+    # HP module state (block 400/1000)
+    # =====================================================================
+    463: ("hp_module_state", "byte", "sensor"),        # 0=OK, 2=fault/offline
+    1048: ("eco_mode", "word", "sensor"),              # 0=off, 64=on-1, 192=on-2
+
+    # =====================================================================
     # Heat pump operational (blocks 400-600)
     # Only present when HP module is active
     # =====================================================================
@@ -243,6 +249,15 @@ class BroadcastReader:
                 data["outside_temp"] = adc
             else:
                 data["outside_temp"] = float(t4)
+
+        # Derive eco_mode_name from raw eco_mode value
+        eco_raw = self._sensors.get("eco_mode", 0)
+        eco_names = {0: "off", 64: "on-1", 192: "on-2"}
+        data["eco_mode_name"] = eco_names.get(eco_raw, f"unknown-{eco_raw}")
+
+        # HP module online status
+        hp_state = self._sensors.get("hp_module_state", 0)
+        data["hp_module_online"] = hp_state == 0
 
         return data
 

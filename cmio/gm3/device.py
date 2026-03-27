@@ -9,16 +9,31 @@ from typing import Any, Optional
 
 from .const import (
     ADDR_BOILER,
+    ADDR_BROADCAST,
+    ADDR_PANEL,
     ADDR_PI,
     CMD_BROADCAST_DATA,
     CMD_BROADCAST_HEADER,
+    CMD_PANEL_STATE,
     CMD_PING,
     CMD_READ_VAL,
     CMD_SCAN,
     CMD_WRITE_FORCE,
+    ECO_OFF,
+    ECO_ON_1,
+    ECO_ON_2,
+    PANEL_AUTH_PASS,
+    PANEL_AUTH_USER,
+    PANEL_STATE_DEFAULT,
     RESP_PING,
     RESP_READ_VAL,
     RESP_SCAN,
+    SCAN_ID_CIRCUIT_1,
+    SCAN_ID_CIRCUIT_2,
+    SCAN_ID_CIRCUIT_3,
+    SCAN_ID_CIRCUIT_4,
+    SCAN_ID_ECO_MODE,
+    SCAN_ID_HP_START,
     TYPE_MAP,
 )
 from .protocol import GM3Frame, GM3Parameter
@@ -374,3 +389,99 @@ class GM3Device:
         slug = re.sub(r"[^a-z0-9]+", "_", slug)
         slug = slug.strip("_")
         return slug
+
+    # ---- HP Control Commands ----
+    # These impersonate the panel (src=ADDR_PANEL) to send control commands.
+    # The controller only accepts mode/start commands from the panel address.
+
+    async def _send_panel_state(self, count: int = 5, interval: float = 0.5) -> None:
+        """Send 0x68 panel state broadcasts to prime the controller."""
+        for _ in range(count):
+            frame = GM3Frame(
+                dest=ADDR_BROADCAST, src=ADDR_PANEL,
+                cmd=CMD_PANEL_STATE, data=PANEL_STATE_DEFAULT,
+            )
+            await self.transport.send_frame(frame)
+            await asyncio.sleep(interval)
+
+    async def _panel_write(self, scan_id: int, value_bytes: bytes) -> bool:
+        """Send a CMD_WRITE_FORCE as the panel with proper auth."""
+        auth = (
+            PANEL_AUTH_USER.encode("latin-1") + b"\x00"
+            + PANEL_AUTH_PASS.encode("latin-1") + b"\x00"
+        )
+        payload = auth + struct.pack("<BH", 1, scan_id) + value_bytes
+        frame = GM3Frame(
+            dest=self.dest, src=ADDR_PANEL,
+            cmd=CMD_WRITE_FORCE, data=payload,
+        )
+        await self.transport.send_frame(frame)
+        # Response may be lost in broadcast traffic — that's OK
+        resp = await self._read_response(0xA9, timeout=2.0)
+        if resp and resp.data != b"\x7f":
+            return True
+        return False  # May still have worked even without response
+
+    async def hp_start(self, circuits: list[int] | None = None) -> bool:
+        """Start the heat pump with optional circuit enables.
+
+        Args:
+            circuits: List of circuit numbers to enable (1-4).
+                      If None, enables circuits 1+2, disables 3+4 (default).
+        """
+        if circuits is None:
+            circuits = [1, 2]
+
+        logger.info("Starting HP (circuits=%s)...", circuits)
+
+        # Step 1: Prime with panel state broadcasts
+        await self._send_panel_state()
+
+        # Step 2: HP START trigger
+        await self._panel_write(SCAN_ID_HP_START, struct.pack("<I", 1))
+        await asyncio.sleep(3)
+
+        # Step 3: Enable/disable circuits
+        circuit_map = {
+            1: SCAN_ID_CIRCUIT_1,
+            2: SCAN_ID_CIRCUIT_2,
+            3: SCAN_ID_CIRCUIT_3,
+            4: SCAN_ID_CIRCUIT_4,
+        }
+        for num, scan_id in circuit_map.items():
+            val = 1 if num in circuits else 0
+            await self._panel_write(scan_id, struct.pack("<I", val))
+
+        # Step 4: Hammer enabled circuits (panel does this)
+        for num in circuits:
+            scan_id = circuit_map.get(num)
+            if scan_id:
+                for _ in range(5):
+                    await self._panel_write(scan_id, struct.pack("<I", 1))
+
+        logger.info("HP start sequence sent")
+        return True
+
+    async def hp_stop(self) -> bool:
+        """Stop the heat pump."""
+        logger.info("Stopping HP...")
+        await self._send_panel_state()
+        await self._panel_write(SCAN_ID_HP_START, struct.pack("<I", 0))
+        logger.info("HP stop sent")
+        return True
+
+    async def set_eco_mode(self, mode: str) -> bool:
+        """Set eco mode. mode: 'off', 'on-1', 'on-2'."""
+        eco_map = {"off": ECO_OFF, "on-1": ECO_ON_1, "on-2": ECO_ON_2}
+        value = eco_map.get(mode)
+        if value is None:
+            logger.error("Invalid eco mode: %s (use 'off', 'on-1', 'on-2')", mode)
+            return False
+
+        logger.info("Setting eco mode: %s", mode)
+        await self._send_panel_state()
+        await self._panel_write(SCAN_ID_ECO_MODE, struct.pack("<H", value))
+        # Send twice like the panel does
+        await self._panel_write(SCAN_ID_ECO_MODE, struct.pack("<H", value))
+        logger.info("Eco mode set to %s", mode)
+        return True
