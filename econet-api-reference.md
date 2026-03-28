@@ -145,8 +145,8 @@ Auth: HTTP Basic (`admin`/`admin` by default)
 ### HP State Values (MODONOFF)
 
 From web UI translations: 0=Cooling, 1=Heating, 2=Buffer, 3=DHW, but actual behavior observed:
-- `0` = seen during active heating
-- `2` = seen during pause/standby
+- `0` = Off (compressor stopped, system idle)
+- `2` = Heating/Active (compressor running)
 
 ### Component Schema State (from regParams.schemaParams)
 

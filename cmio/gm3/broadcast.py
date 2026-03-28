@@ -73,10 +73,11 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     139: ("heating_work_state", "byte", "sensor"),     # panel #2 Work state (Winter/Summer)
 
     # =====================================================================
-    # HP module state (block 400/1000)
+    # Pump & mode states
     # =====================================================================
-    463: ("hp_module_state", "byte", "sensor"),        # 0=OK, 2=fault/offline
+    463: ("heating_source_pump", "byte", "sensor"),    # HeatSourceMainPumpState: 0=off, 1=on
     1048: ("eco_mode", "word", "sensor"),              # 0=off, 64=on-1, 192=on-2
+    1055: ("hp1_mode", "word", "sensor"),              # MODONOFF: 0=Off, 2=Heating/Active
 
     # =====================================================================
     # Heat pump operational (blocks 400-600)
@@ -227,21 +228,30 @@ class BroadcastReader:
             **self._sensors,
         }
 
-        # Derive hp1_state: Off / Pause / Heating
-        # hp_module_state (idx 463): 0=online, 2=offline/fault
-        # hp_compressor_freq (idx 1144): 0=idle, >0=running
+        # Derive hp1_state from MODONOFF (idx 1055)
+        # Observed values: 0=Off, 2=Heating/Active
+        # Fallback: use compressor frequency if MODONOFF not yet received
+        hp1_mode = self._sensors.get("hp1_mode")
         freq = self._sensors.get("hp_compressor_freq", 0)
-        hp_module = self._sensors.get("hp_module_state")
 
-        if hp_module is not None and hp_module != 0:
-            data["hp1_state"] = "off"
+        if hp1_mode is not None:
+            if hp1_mode == 0:
+                data["hp1_state"] = "off"
+            elif hp1_mode == 2:
+                data["hp1_state"] = "heating"
+            else:
+                data["hp1_state"] = f"mode-{hp1_mode}"
         elif freq and freq > 0:
             data["hp1_state"] = "heating"
         else:
-            data["hp1_state"] = "pause"
+            data["hp1_state"] = "off"
 
-        # Derive heating_pump from compressor state
-        data["heating_pump"] = freq is not None and freq > 0
+        # Derive heating_pump from heating_source_pump (idx 463) or compressor
+        pump = self._sensors.get("heating_source_pump")
+        if pump is not None:
+            data["heating_pump"] = pump > 0
+        else:
+            data["heating_pump"] = freq is not None and freq > 0
 
         # Derive outside_temp from hp_t4_outdoor_temp (HP module, block 1100, stable)
         # weather_temp_adc (idx 37, ADCA6) is more precise but shifts during block changes
@@ -260,9 +270,9 @@ class BroadcastReader:
         eco_names = {0: "off", 64: "on-1", 192: "on-2"}
         data["eco_mode_name"] = eco_names.get(eco_raw, f"unknown-{eco_raw}")
 
-        # HP module online status
-        hp_state = self._sensors.get("hp_module_state", 0)
-        data["hp_module_online"] = hp_state == 0
+        # HP module online: consider online if MODONOFF is reporting any value
+        # (absent = module not communicating)
+        data["hp_module_online"] = hp1_mode is not None
 
         return data
 
