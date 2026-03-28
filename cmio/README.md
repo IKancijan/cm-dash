@@ -47,14 +47,12 @@ Every field below is **raw broadcast data** — no computed or derived values.
 | `hp_flap_valve_step` | int | step | HP module | Flap valve position (480=standby) |
 | `hp_high_pressure` | int | kPa | HP P1 | High-side refrigerant pressure |
 | `hp_low_pressure` | int | kPa | HP P2 | Low-side refrigerant pressure |
-| `hp_suction_temp` | int | °C | HP Th | Suction/return-air pipe temp |
-| `hp_target_temp` | int | °C | HP module | Leaving water set temperature (setpoint, NOT actual) |
-| `hp_t4_outdoor_temp` | int | °C | HP T4 | Outdoor ambient temp — most reliable |
-| `hp_tb1_temp` | int | °C | HP T1B? | Unverified sensor (255 = not connected) |
-| `hp_tb2_temp` | int | °C | HP TL? | Unverified sensor — needs panel check |
+| `hp_suction_temp` | int | °C | HP Th | Suction/return-air pipe temp ✓ |
+| `hp_t1_water_temp` | int | °C | HP T1 | Final water outlet temp ✓ |
+| `hp_t2_liquid_temp` | int | °C | HP T2 | Plate HX refrigerant liquid pipe temp ✓ |
+| `hp_t2b_gas_temp` | int | °C | HP T2B | Plate HX refrigerant gas pipe temp ✓ |
+| `hp_t4_outdoor_temp` | int | °C | HP T4 | Outdoor ambient temp — most reliable ✓ |
 | `hp_valve_step` | int | step | HP module | EXV expansion valve position (0-480) |
-| `hp_water_inlet_temp_mod` | int | °C | HP Tw_in | Plate HX water inlet temp |
-| `hp_water_outlet_temp_mod` | int | °C | HP Tw_out | Plate HX water outlet temp |
 | `room_temp_circuit2` | float | °C | Thermostat | Circuit 2 room thermostat reading (actual room temp) |
 | `target_room_temp` | float | °C | Broadcast | Room/comfort temperature setpoint |
 | `weather_temp_adc` | float | °C | ADC | Weather sensor (precise but can glitch during block shifts) |

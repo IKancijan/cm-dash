@@ -101,20 +101,27 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1207: ("hp_fan_rpm", "word", "sensor"),            # Op#8  fan speed (RPM)
 
     # =====================================================================
-    # HP module temperatures (block 1100+, raw INT = whole °C)
-    # Midea sensor codes: T1, T3, T4, Tp, Tw_in, Tw_out, Th
-    # Source: Midea M-Thermal service manual Table 3-7.1 + PCB connector table
+    # HP module temperatures (raw INT = whole °C)
+    # VERIFIED against live panel readings 2026-03-28
+    # Midea sensor codes from service manual Table 3-7.1
     # =====================================================================
-    1149: ("hp_target_temp", "word", "sensor"),             # Leaving water set temp (shows 20 when setpoint=20, NOT actual T1)
-    1150: ("hp_evaporator_temp", "word", "sensor"),       # Op#12 T3 — evaporator/fins bottom temp
-    1151: ("hp_t4_outdoor_temp", "word", "sensor"),       # Op#13 T4 — outdoor ambient temp
-    1152: ("hp_discharge_temp", "word", "sensor"),        # Op#10 Tp — compressor discharge pipe temp
-    1153: ("hp_water_inlet_temp_mod", "word", "sensor"),  # Op#19 Tw_in — plate HX water inlet temp
-    1154: ("hp_water_outlet_temp_mod", "word", "sensor"), # Op#20 Tw_out — plate HX water outlet temp
-    1155: ("hp_tb1_temp", "word", "sensor"),              # T1B or Tbt — unverified, 255=not connected
-    1156: ("hp_tb2_temp", "word", "sensor"),              # TL? T2B? — unverified, needs panel check
-    # 1157: REMOVED — always 0, not a real sensor (real fins/evaporator is at idx 1150/T3)
-    1182: ("hp_suction_temp", "word", "sensor"),          # Op#11 Th — suction/return-air pipe temp
+
+    # Block 1100 — mixed sensors (some verified, some not)
+    1150: ("hp_evaporator_temp", "word", "sensor"),       # Op#12 T3 — evaporator/fins bottom temp ✓
+    1151: ("hp_t4_outdoor_temp", "word", "sensor"),       # Op#13 T4 — outdoor ambient temp ✓
+    1152: ("hp_discharge_temp", "word", "sensor"),        # Op#10 Tp — compressor discharge pipe temp ✓
+    # 1149: REMOVED — not T1, not setpoint. Value unclear (25 when T1=23, setpoint=29)
+    # 1153-1154: REMOVED — showed stale values, not matching Tw_in/Tw_out panel readings
+    # 1155: REMOVED — always 255 (not connected)
+    # 1156: REMOVED — always 3, unknown sensor, doesn't match any panel reading
+    # 1157: REMOVED — always 0, not a real sensor
+
+    # Block 1100 — discovery-confirmed sensors (param IDs = broadcast indices)
+    1171: ("hp_t1_water_temp", "word", "sensor"),         # Op#21 T1 — final water outlet temp ✓
+    1173: ("hp_t2_liquid_temp", "word", "sensor"),        # Op#18 T2 — plate HX liquid pipe temp ✓
+    1174: ("hp_t2b_gas_temp", "word", "sensor"),          # Op#17 T2B — plate HX gas pipe temp ✓
+
+    1182: ("hp_suction_temp", "word", "sensor"),          # Op#11 Th — suction/return-air pipe temp ✓
 
     # =====================================================================
     # Network info
@@ -332,11 +339,19 @@ class BroadcastReader:
                 if prev_size is not None and prev_size != size:
                     changed_blocks.add(offset)
 
+        # Indices exempt from block invalidation — hardwired ADC sensors
+        # that never shift position even when block 0 changes size.
+        # Block 0 size changes because calculated temps (idx 50-90) shift
+        # when compressor toggles, but ADC inputs (31-39) are always stable.
+        STABLE_INDICES = set(range(31, 40))  # ADCA0-ADCA7 + ADCB0
+
         # Invalidate sensors from changed/disappeared blocks
         if changed_blocks:
             invalidated = []
             for idx, (name, _, cat) in BROADCAST_MAP.items():
                 if cat == "info":
+                    continue
+                if idx in STABLE_INDICES:
                     continue
                 block_offset = (idx // 100) * 100
                 if block_offset in changed_blocks and name in self._sensors:
