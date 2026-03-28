@@ -103,13 +103,30 @@ These fields were previously computed by CMIO but are now the frontend's respons
 
 Local HTTP server for live broadcast data access. Disabled by default.
 
-### Enable
+### Setup
 
-Add to `.env`:
+```bash
+# Install aiohttp (one-time)
+cd ~/cm-dash/cmio
+source venv/bin/activate
+pip install aiohttp
+
+# Add to .env
+echo -e "\nAPI_ENABLED=true\nAPI_PORT=8080\nAPI_WRITES_ENABLED=false" >> .env
+
+# Restart service
+sudo systemctl restart cmio
+
+# Verify
+curl http://localhost:8080/api/health
 ```
-API_ENABLED=true
-API_PORT=8080
-API_WRITES_ENABLED=false   # set true to allow parameter writes
+
+### Configuration (.env)
+
+```
+API_ENABLED=true               # start the HTTP server (default: false)
+API_PORT=8080                  # listen port (default: 8080)
+API_WRITES_ENABLED=false       # allow POST /api/write (default: false)
 ```
 
 ### Endpoints
