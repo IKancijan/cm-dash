@@ -97,7 +97,39 @@ These fields were previously computed by CMIO but are now the frontend's respons
 | Heating pump running | `heating_source_pump > 0` | `heating_source_pump` |
 | Outside temp (blended) | Use `hp_t4_outdoor_temp` as base; prefer `weather_temp_adc` if within ±2°C | `hp_t4_outdoor_temp`, `weather_temp_adc` |
 | Eco mode label | 0→off, 64→on-1, 192→on-2 | `eco_mode` |
-| HP module online | `hp_t1_flow_temp` is present | `hp_t1_flow_temp` |
+| HP module online | `hp_target_temp` field exists | `hp_target_temp` |
+
+## Debug API
+
+Local HTTP server for live broadcast data access. Disabled by default.
+
+### Enable
+
+Add to `.env`:
+```
+API_ENABLED=true
+API_PORT=8080
+API_WRITES_ENABLED=false   # set true to allow parameter writes
+```
+
+### Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/health` | Liveness check, uptime, cycle count, sensor count |
+| GET | `/api/snapshot` | Current mapped sensor state (same data as Firestore) |
+| GET | `/api/raw` | All broadcast values from last cycle (mapped + unmapped) |
+| GET | `/api/raw/{index}` | Single broadcast index with raw hex + decoded value |
+| GET | `/api/blocks` | Block structure (offsets, sizes) |
+| POST | `/api/write` | Write parameter (requires `API_WRITES_ENABLED=true`) |
+
+### Write endpoint
+
+```bash
+curl -X POST http://pi:8080/api/write \
+  -H "Content-Type: application/json" \
+  -d '{"param": "HDWTSetPoint", "value": 45}'
+```
 
 ## Directory Structure
 
@@ -106,6 +138,7 @@ cmio/
 ├── main.py              # Entry point
 ├── cmcu_reader.py       # Broadcast reader wrapper
 ├── firebase_push.py     # Firestore writer
+├── api.py               # Debug HTTP API (opt-in via .env)
 ├── register.py          # Device registration (run once)
 ├── scan_bus.py          # RS-485 bus scanner
 ├── gm3/                 # GM3 protocol library

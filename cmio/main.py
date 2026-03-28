@@ -31,6 +31,8 @@ from dotenv import load_dotenv
 
 from cmcu_reader import run_reader
 from firebase_push import init_firebase, make_push_callback
+from gm3.broadcast import BroadcastReader
+from gm3.transport import GM3SerialTransport
 
 load_dotenv()
 
@@ -51,6 +53,9 @@ def get_config() -> dict:
         "history_interval": int(os.getenv("HISTORY_INTERVAL", "60")),
         "firebase_credentials": os.getenv("FIREBASE_CREDENTIALS_PATH", ""),
         "src_address": int(os.getenv("SRC_ADDRESS", "200")),
+        "api_enabled": os.getenv("API_ENABLED", "false").lower() == "true",
+        "api_port": int(os.getenv("API_PORT", "8080")),
+        "api_writes_enabled": os.getenv("API_WRITES_ENABLED", "false").lower() == "true",
     }
 
 
@@ -65,13 +70,37 @@ async def run(config: dict, use_firebase: bool = True) -> None:
             print(json.dumps(readings, indent=2, default=str))
         logger.info("[%s] Firestore disabled — printing to stdout", config["device_id"])
 
-    await run_reader(
-        serial_port=config["serial_port"],
-        baudrate=config["baudrate"],
-        flush_callback=flush_callback,
-        history_interval=config["history_interval"],
-        src_address=config["src_address"],
-    )
+    transport = GM3SerialTransport(config["serial_port"], config["baudrate"])
+    await transport.connect()
+
+    try:
+        reader = BroadcastReader(
+            transport=transport,
+            flush_callback=flush_callback,
+            history_interval=config["history_interval"],
+        )
+
+        # Start debug API if enabled
+        if config["api_enabled"]:
+            from api import start_api
+            asyncio.create_task(
+                start_api(
+                    reader,
+                    transport,
+                    port=config["api_port"],
+                    writes_enabled=config["api_writes_enabled"],
+                )
+            )
+
+        logger.info(
+            "Starting broadcast reader on %s @ %d baud",
+            config["serial_port"],
+            config["baudrate"],
+        )
+        await reader.run()
+
+    finally:
+        await transport.close()
 
 
 def main():
@@ -105,6 +134,7 @@ def main():
     logger.info("  Serial port:     %s @ %d baud", config["serial_port"], config["baudrate"])
     logger.info("  History interval: %ds", config["history_interval"])
     logger.info("  Firestore:       %s", "enabled" if use_firebase and config["firebase_credentials"] else "disabled")
+    logger.info("  Debug API:       %s", f"http://0.0.0.0:{config['api_port']}" if config["api_enabled"] else "disabled")
 
     try:
         asyncio.run(run(config, use_firebase))

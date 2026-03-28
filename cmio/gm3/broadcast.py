@@ -219,6 +219,14 @@ class BroadcastReader:
         self._cycle_block_sizes: dict[int, int] = {}
         self._cycle_raw: list[tuple[int, bytes]] = []  # all (idx, raw) for current cycle
 
+        # Debug API: raw data from last complete cycle (ALL indices, not just mapped)
+        self._last_cycle_raw: dict[int, bytes] = {}
+
+        # Health metrics
+        self.cycle_count: int = 0
+        self.last_push_time: float = 0.0
+        self.start_time: float = 0.0
+
     def snapshot(self) -> dict[str, Any]:
         """Current raw sensor state with timestamp.
 
@@ -236,6 +244,63 @@ class BroadcastReader:
 
         return data
 
+    def raw_snapshot(self) -> dict[str, Any]:
+        """All broadcast values from the last complete cycle, including unmapped indices.
+
+        Returns dict keyed by index (as string), each with raw hex, decoded value,
+        and the mapped field name if one exists.
+        """
+        result = {}
+        for idx, raw in sorted(self._last_cycle_raw.items()):
+            n = len(raw)
+            entry: dict[str, Any] = {"raw_hex": raw.hex(), "size": n}
+
+            # Decode based on size
+            if n == 1:
+                entry["byte"] = raw[0]
+            elif n == 2:
+                entry["word"] = struct.unpack("<H", raw[:2])[0]
+            elif n == 4:
+                entry["float"] = round(struct.unpack("<f", raw)[0], 2)
+                entry["dword"] = struct.unpack("<I", raw)[0]
+            elif b"\x00" in raw:
+                null = raw.find(b"\x00")
+                entry["str"] = raw[:null].decode("latin-1", errors="replace")
+            else:
+                entry["bytes"] = list(raw)
+
+            # Add mapped name if exists
+            mapping = BROADCAST_MAP.get(idx)
+            if mapping:
+                entry["name"] = mapping[0]
+                entry["type"] = mapping[1]
+
+            result[str(idx)] = entry
+        return result
+
+    def block_info(self) -> dict[str, Any]:
+        """Current block structure: offsets, sizes, and whether any changed."""
+        return {
+            "blocks": {
+                str(k): v for k, v in sorted(self._prev_block_sizes.items())
+            },
+            "total_indices": sum(self._prev_block_sizes.values()),
+        }
+
+    def health(self) -> dict[str, Any]:
+        """Health and status info for the API."""
+        import time
+        now = time.time()
+        return {
+            "status": "ok" if self._sensors else "waiting",
+            "uptime_s": round(now - self.start_time, 1) if self.start_time else 0,
+            "cycles": self.cycle_count,
+            "sensors_count": len(self._sensors),
+            "last_push_ago_s": round(now - self.last_push_time, 1) if self.last_push_time else None,
+            "blocks": len(self._prev_block_sizes),
+            "raw_indices": len(self._last_cycle_raw),
+        }
+
     def _collect_data_frame(self, data: bytes) -> None:
         """Parse a 0xC0 frame and buffer raw values for end-of-cycle processing."""
         if len(data) < 3:
@@ -247,6 +312,10 @@ class BroadcastReader:
 
     def _process_cycle(self) -> None:
         """Process a complete broadcast cycle: invalidate changed blocks, update sensors."""
+        self.cycle_count += 1
+
+        # Store ALL raw values for debug API (before any filtering)
+        self._last_cycle_raw = {idx: raw for idx, raw in self._cycle_raw}
 
         # Find blocks that changed size or disappeared
         changed_blocks: set[int] = set()
@@ -324,6 +393,9 @@ class BroadcastReader:
             self.history_interval,
         )
 
+        import time
+        self.start_time = time.time()
+
         prev_sensors: dict[str, Any] = {}
         last_push = 0.0
         last_history = 0.0
@@ -365,6 +437,7 @@ class BroadcastReader:
                 await self.flush_callback(self.snapshot(), write_history=history_due)
                 prev_sensors = self._sensors.copy()
                 last_push = now
+                self.last_push_time = time.time()
 
                 if history_due:
                     last_history = now
