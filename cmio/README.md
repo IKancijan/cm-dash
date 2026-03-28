@@ -2,6 +2,8 @@
 
 Reads sensor data from Centrometal control units (CMCU) via RS-485 using the GM3 protocol, and pushes it to Firestore for the web dashboard.
 
+**CMIO stores raw data only.** All data interpretation (state labels, blended temps, online status) belongs in the frontend.
+
 ## Setup
 
 ```bash
@@ -24,6 +26,8 @@ python main.py --device-id pump-cabin
 
 All fields written to `devices/{device_id}/current/live` and `devices/{device_id}/history/{timestamp}`.
 
+Every field below is **raw broadcast data** — no computed or derived values.
+
 ### Sensor Fields (from BROADCAST_MAP)
 
 | Field | Type | Unit | Source | Description |
@@ -31,11 +35,11 @@ All fields written to `devices/{device_id}/current/live` and `devices/{device_id
 | `circuit2_current_temp` | float | °C | ADC | Circuit 2 current temperature |
 | `crossover_temp_heating` | float | °C | ADC | Heating crossover temperature |
 | `current_offset` | float | °C | Broadcast | Temperature offset |
-| `cwu_current_temp` | float | °C | ADC | DHW (domestic hot water) tank temperature |
+| `dhw_current_temp` | float | °C | ADC | DHW (domestic hot water) tank temperature |
 | `eco_mode` | int | — | Broadcast | Eco mode raw value (0=off, 64=on-1, 192=on-2) |
 | `heating_source_pump` | int | — | Broadcast | Circulation pump state (0=off, 1=on) |
 | `heating_work_state` | int | — | Broadcast | Work state (0=Off, 1=Comfort, 2=Eco, 3=Auto) |
-| `hp_compressor_freq` | int | Hz | HP module | Compressor operating frequency |
+| `hp_compressor_freq` | int | Hz | HP module | Compressor operating frequency (0=stopped) |
 | `hp_current_amps` | int | A | HP module | Compressor current draw |
 | `hp_discharge_temp` | int | °C | HP module | Discharge temperature |
 | `hp_fan_rpm` | int | RPM | HP module | Fan speed |
@@ -55,16 +59,6 @@ All fields written to `devices/{device_id}/current/live` and `devices/{device_id
 | `target_room_temp` | float | °C | Broadcast | Room/comfort temperature setpoint |
 | `thermostat_temp_circuit2` | float | °C | Broadcast | Circuit 2 room thermostat reading |
 | `weather_temp_adc` | float | °C | ADC | Weather sensor (precise but can glitch during block shifts) |
-
-### Derived Fields (computed in snapshot())
-
-| Field | Type | Values | Logic |
-|-------|------|--------|-------|
-| `hp1_state` | string | `"heating"`, `"off"` | `hp_compressor_freq > 0` → heating, else off |
-| `heating_pump` | bool | true/false | From `heating_source_pump` (idx 463), fallback to compressor freq |
-| `outside_temp` | float | °C | `hp_t4_outdoor_temp` as base; uses `weather_temp_adc` for precision if within ±2°C |
-| `eco_mode_name` | string | `"off"`, `"on-1"`, `"on-2"` | Human-readable from `eco_mode` raw value |
-| `hp_module_online` | bool | true/false | true if `hp_t1_flow_temp` is reporting |
 
 ### Metadata Fields
 
@@ -91,9 +85,20 @@ These fields are defined in the broadcast map but filtered out when the sensor i
 
 - All temperature fields from ADC sensors are **float** (e.g., 31.65°C)
 - All temperature fields from HP module are **int** (whole °C, e.g., 35°C)
-- `hp_water_inlet_temp_mod` / `hp_water_outlet_temp_mod` are HP module readings (int °C). The ADC equivalents (`cwu_current_temp` for inlet, `hp_water_outlet_temp` for outlet) are more precise but may not be connected
-- Fields may be absent if the sensor is not connected — always handle missing fields gracefully
-- `hp1_state` is derived from compressor frequency, not a direct HP mode register (MODONOFF broadcast index TBD)
+- Fields may be **absent** if the sensor is not connected — always handle missing fields
+- All derivation logic (hp state, outside temp blending, eco mode labels, online status) belongs in the frontend
+
+### Frontend Derivation Guide
+
+These fields were previously computed by CMIO but are now the frontend's responsibility:
+
+| Derived Field | Logic | Raw Fields Used |
+|---------------|-------|-----------------|
+| HP state | `hp_compressor_freq > 0` → heating | `hp_compressor_freq` |
+| Heating pump running | `heating_source_pump > 0` | `heating_source_pump` |
+| Outside temp (blended) | Use `hp_t4_outdoor_temp` as base; prefer `weather_temp_adc` if within ±2°C | `hp_t4_outdoor_temp`, `weather_temp_adc` |
+| Eco mode label | 0→off, 64→on-1, 192→on-2 | `eco_mode` |
+| HP module online | `hp_t1_flow_temp` is present | `hp_t1_flow_temp` |
 
 ## Directory Structure
 

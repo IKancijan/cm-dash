@@ -45,14 +45,14 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     #
     # VERIFIED against simultaneous panel CSV + broadcast capture (2026-03-26 17:33)
     # Panel #1:  Weather temp    = 3.24  → idx 37 = 3.16 ✓
-    # Panel #5:  CWU current     = 10.65 → idx 34 = 10.63 ✓
+    # Panel #5:  DHW current     = 10.65 → idx 34 = 10.63 ✓
     # Panel #46: Circuit 2 curr  = 15.43 → idx 32 = 15.41 ✓
     # Panel #37: Crossover temp  = 12.61 → idx 36 = 12.50 ✓
     # =====================================================================
     31: ("water_heater_temp", "float", "sensor"),      # ADCA0 — panel #35 buffer upper (not connected: 999)
     32: ("circuit2_current_temp", "float", "sensor"),  # ADCA1 — panel #46 Circuit 2 current temp
     33: ("lower_buffer_temp", "float", "sensor"),      # ADCA2 — panel #36 buffer lower (not connected: 999)
-    34: ("cwu_current_temp", "float", "sensor"),       # ADCA3 — panel #5 CWU current temp
+    34: ("dhw_current_temp", "float", "sensor"),       # ADCA3 — panel #5 DHW (domestic hot water) tank temp
     35: ("hp_water_outlet_temp", "float", "sensor"),   # ADCA4 — panel #24 Water outlet (not connected: 999)
     36: ("crossover_temp_heating", "float", "sensor"), # ADCA5 — panel #37 Preset crossover temp (heating)
     37: ("weather_temp_adc", "float", "sensor"),        # ADCA6 — panel #1 Weather temp (unstable during block shifts, use hp_t4 instead)
@@ -219,7 +219,11 @@ class BroadcastReader:
         self._cycle_raw: list[tuple[int, bytes]] = []  # all (idx, raw) for current cycle
 
     def snapshot(self) -> dict[str, Any]:
-        """Current sensor state with timestamp + derived fields.
+        """Current raw sensor state with timestamp.
+
+        Returns only raw broadcast data — no derived/computed fields.
+        All data interpretation (state labels, blended temps, online status)
+        belongs in the frontend.
 
         Note: device_info is NOT included here — it lives in
         devices/{device_id}.info (written by register.py).
@@ -228,42 +232,6 @@ class BroadcastReader:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             **self._sensors,
         }
-
-        # Derive hp1_state from compressor frequency
-        # TODO: find real MODONOFF broadcast index (regParams tile 1055 ≠ broadcast idx)
-        freq = self._sensors.get("hp_compressor_freq", 0)
-
-        if freq and freq > 0:
-            data["hp1_state"] = "heating"
-        else:
-            data["hp1_state"] = "off"
-
-        # Derive heating_pump from heating_source_pump (idx 463) or compressor
-        pump = self._sensors.get("heating_source_pump")
-        if pump is not None:
-            data["heating_pump"] = pump > 0
-        else:
-            data["heating_pump"] = freq is not None and freq > 0
-
-        # Derive outside_temp from hp_t4_outdoor_temp (HP module, block 1100, stable)
-        # weather_temp_adc (idx 37, ADCA6) is more precise but shifts during block changes
-        t4 = self._sensors.get("hp_t4_outdoor_temp")
-        adc = self._sensors.get("weather_temp_adc")
-        if t4 is not None:
-            # Use T4 as primary (whole °C, but never shifts)
-            # If ADC value is available and close to T4 (+/-2°C), use ADC for precision
-            if adc is not None and abs(adc - t4) <= 2.0:
-                data["outside_temp"] = adc
-            else:
-                data["outside_temp"] = float(t4)
-
-        # Derive eco_mode_name from raw eco_mode value
-        eco_raw = self._sensors.get("eco_mode", 0)
-        eco_names = {0: "off", 64: "on-1", 192: "on-2"}
-        data["eco_mode_name"] = eco_names.get(eco_raw, f"unknown-{eco_raw}")
-
-        # HP module online: consider online if HP temps are being reported
-        data["hp_module_online"] = self._sensors.get("hp_t1_flow_temp") is not None
 
         return data
 
