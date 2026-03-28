@@ -85,8 +85,8 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # Only present when HP module is active
     # =====================================================================
     504: ("current_offset", "float", "sensor"),        # currentoffset (°C)
-    # 524: block-shift prone — was thermostat but now shows byte=0
-    525: ("room_temp_circuit2", "float", "sensor"),      # THERMOSTAT_101 — circuit 2 room thermostat reading
+    # Thermostat indices 524-535 are handled dynamically in _process_cycle()
+    # because the active index shifts with block structure changes.
 
     # =====================================================================
     # HP metrics — compressor, fan, pressures (block 1100+)
@@ -379,6 +379,23 @@ class BroadcastReader:
                 continue
 
             self._sensors[name] = value
+
+        # Dynamic thermostat scan: indices 524-535 shift with block structure.
+        # Scan the range for the first valid float that isn't 999.0 (not connected).
+        # THERMOSTAT_100 to THERMOSTAT_111 — one is the active circuit 2 thermostat.
+        thermostat_found = False
+        for idx, raw in self._cycle_raw:
+            if 524 <= idx <= 535 and len(raw) == 4:
+                val = struct.unpack("<f", raw)[0]
+                if val != val:  # NaN
+                    continue
+                val = round(val, 2)
+                if val != TEMP_NOT_CONNECTED and 5.0 <= val <= 40.0:
+                    self._sensors["room_temp_circuit2"] = val
+                    thermostat_found = True
+                    break
+        if not thermostat_found:
+            self._sensors.pop("room_temp_circuit2", None)
 
         # Save block sizes for next cycle comparison
         self._prev_block_sizes = self._cycle_block_sizes.copy()
