@@ -41,21 +41,20 @@ Every field below is **raw broadcast data** — no computed or derived values.
 | `heating_work_state` | int | — | Broadcast | Work state (0=Off, 1=Comfort, 2=Eco, 3=Auto) |
 | `hp_compressor_freq` | int | Hz | HP module | Compressor operating frequency (0=stopped) |
 | `hp_current_amps` | int | A | HP module | Compressor current draw |
-| `hp_discharge_temp` | int | °C | HP module | Discharge temperature |
+| `hp_discharge_temp` | int | °C | HP Tp | Compressor discharge pipe temp |
+| `hp_evaporator_temp` | int | °C | HP T3 | Evaporator/fins bottom temp (outdoor HX) |
 | `hp_fan_rpm` | int | RPM | HP module | Fan speed |
-| `hp_fins_temp` | int | °C | HP module | Evaporator fins surface temperature |
-| `hp_flap_valve_step` | int | step | HP module | Flap valve position |
-| `hp_high_pressure` | int | kPa | HP module | High-side refrigerant pressure |
-| `hp_low_pressure` | int | kPa | HP module | Low-side refrigerant pressure |
-| `hp_suction_temp` | int | °C | HP module | Suction temperature |
-| `hp_t1_flow_temp` | int | °C | HP module | Main flow temperature (T1) |
-| `hp_t3_temp` | int | °C | HP module | Air heat exchanger temperature (T3) |
-| `hp_t4_outdoor_temp` | int | °C | HP module | Outdoor temperature (T4) — most reliable outside temp |
-| `hp_tb1_temp` | int | °C | HP module | TB1 sensor (255 = not connected) |
-| `hp_tb2_temp` | int | °C | HP module | TB2 sensor |
-| `hp_valve_step` | int | step | HP module | Expansion valve position |
-| `hp_water_inlet_temp_mod` | int | °C | HP module | Water inlet temp (HP module reading, whole °C) |
-| `hp_water_outlet_temp_mod` | int | °C | HP module | Water outlet temp (HP module reading, whole °C) |
+| `hp_flap_valve_step` | int | step | HP module | Flap valve position (480=standby) |
+| `hp_high_pressure` | int | kPa | HP P1 | High-side refrigerant pressure |
+| `hp_low_pressure` | int | kPa | HP P2 | Low-side refrigerant pressure |
+| `hp_suction_temp` | int | °C | HP Th | Suction/return-air pipe temp |
+| `hp_t1_flow_temp` | int | °C | HP T1 | Final water outlet temp (leaving water) |
+| `hp_t4_outdoor_temp` | int | °C | HP T4 | Outdoor ambient temp — most reliable |
+| `hp_tb1_temp` | int | °C | HP T1B? | Unverified sensor (255 = not connected) |
+| `hp_tb2_temp` | int | °C | HP TL? | Unverified sensor — needs panel check |
+| `hp_valve_step` | int | step | HP module | EXV expansion valve position (0-480) |
+| `hp_water_inlet_temp_mod` | int | °C | HP Tw_in | Plate HX water inlet temp |
+| `hp_water_outlet_temp_mod` | int | °C | HP Tw_out | Plate HX water outlet temp |
 | `target_room_temp` | float | °C | Broadcast | Room/comfort temperature setpoint |
 | `thermostat_temp_circuit2` | float | °C | Broadcast | Circuit 2 room thermostat reading |
 | `weather_temp_adc` | float | °C | ADC | Weather sensor (precise but can glitch during block shifts) |

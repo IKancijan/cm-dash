@@ -88,32 +88,32 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat at panel addr 100
 
     # =====================================================================
-    # HP metrics — compressor, fan, pressures (block 1100+, always present)
-    # Panel params: #13 freq, #14 current, #15 valve, #16 fan, #17/#18 pressure
+    # HP metrics — compressor, fan, pressures (block 1100+)
+    # Midea sensor codes in comments. Op param # from service manual p60.
     # =====================================================================
-    1144: ("hp_compressor_freq", "word", "sensor"),    # panel #13 HP compressor freq (Hz)
-    1145: ("hp_current_amps", "word", "sensor"),       # panel #14 HP compressor current (A)
-    1146: ("hp_valve_step", "word", "sensor"),         # panel #15 Flap valve step
-    1180: ("hp_high_pressure", "word", "sensor"),      # panel #17 Valve 1 pressure (kPa)
-    1181: ("hp_low_pressure", "word", "sensor"),       # panel #18 Valve 2 pressure (kPa)
-    1206: ("hp_flap_valve_step", "word", "sensor"),    # panel #15 Flap valve step (480 in CSV)
-    1207: ("hp_fan_rpm", "word", "sensor"),            # panel #16 Fan speed (RPM)
+    1144: ("hp_compressor_freq", "word", "sensor"),    # Op#7  compressor frequency (Hz)
+    1145: ("hp_current_amps", "word", "sensor"),       # Op#34 ODU current (A)
+    1146: ("hp_valve_step", "word", "sensor"),         # Op#9  EXV expansion valve (steps, 0-480)
+    1180: ("hp_high_pressure", "word", "sensor"),      # Op#15 P1 high-side pressure (kPa)
+    1181: ("hp_low_pressure", "word", "sensor"),       # Op#16 P2 low-side pressure (kPa)
+    1206: ("hp_flap_valve_step", "word", "sensor"),    # EXV secondary reading (480 = standby)
+    1207: ("hp_fan_rpm", "word", "sensor"),            # Op#8  fan speed (RPM)
 
     # =====================================================================
     # HP module temperatures (block 1100+, raw INT = whole °C)
-    # These come from the HP module's own sensors, NOT the controller ADC.
-    # Verified against panel CSV: T1-T4, T2B, discharge, suction
+    # Midea sensor codes: T1, T3, T4, Tp, Tw_in, Tw_out, Th
+    # Source: Midea M-Thermal service manual Table 3-7.1 + PCB connector table
     # =====================================================================
-    1149: ("hp_t1_flow_temp", "word", "sensor"),       # panel #20 HP main flow temp (T1)
-    1150: ("hp_t3_temp", "word", "sensor"),            # panel #25 Air heat exchanger temp (T3)
-    1151: ("hp_t4_outdoor_temp", "word", "sensor"),    # panel #26 Outdoor temp (T4) — THE REAL OUTSIDE TEMP
-    1152: ("hp_discharge_temp", "word", "sensor"),     # panel #27 Discharge temp
-    1153: ("hp_water_inlet_temp_mod", "word", "sensor"),  # panel #23 Water inlet (module reading)
-    1154: ("hp_water_outlet_temp_mod", "word", "sensor"), # panel #24 Water outlet (module reading)
-    1155: ("hp_tb1_temp", "word", "sensor"),           # TB1 sensor
-    1156: ("hp_tb2_temp", "word", "sensor"),           # TB2 sensor
-    1157: ("hp_fins_temp", "word", "sensor"),          # panel: evaporator fins surface temp
-    1182: ("hp_suction_temp", "word", "sensor"),       # panel #28 Suction temp
+    1149: ("hp_t1_flow_temp", "word", "sensor"),          # Op#21 T1 — final water outlet temp
+    1150: ("hp_evaporator_temp", "word", "sensor"),       # Op#12 T3 — evaporator/fins bottom temp
+    1151: ("hp_t4_outdoor_temp", "word", "sensor"),       # Op#13 T4 — outdoor ambient temp
+    1152: ("hp_discharge_temp", "word", "sensor"),        # Op#10 Tp — compressor discharge pipe temp
+    1153: ("hp_water_inlet_temp_mod", "word", "sensor"),  # Op#19 Tw_in — plate HX water inlet temp
+    1154: ("hp_water_outlet_temp_mod", "word", "sensor"), # Op#20 Tw_out — plate HX water outlet temp
+    1155: ("hp_tb1_temp", "word", "sensor"),              # T1B or Tbt — unverified, 255=not connected
+    1156: ("hp_tb2_temp", "word", "sensor"),              # TL? T2B? — unverified, needs panel check
+    # 1157: REMOVED — always 0, not a real sensor (real fins/evaporator is at idx 1150/T3)
+    1182: ("hp_suction_temp", "word", "sensor"),          # Op#11 Th — suction/return-air pipe temp
 
     # =====================================================================
     # Network info
