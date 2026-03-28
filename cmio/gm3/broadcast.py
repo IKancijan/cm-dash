@@ -93,8 +93,9 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # Midea sensor codes in comments. Op param # from service manual p60.
     # =====================================================================
     1144: ("hp_compressor_freq", "word", "sensor"),    # Op#7  compressor frequency (Hz)
-    1145: ("hp_current_amps", "word", "sensor"),       # Op#34 ODU current (A)
+    1145: ("hp_current_amps", "word", "sensor"),       # Op#34 ODU current (A, whole)
     1146: ("hp_valve_step", "word", "sensor"),         # Op#9  EXV expansion valve (steps, 0-480)
+    1170: ("hp_load_percent", "word", "sensor"),       # Op#33 MOD_Load_output — HP load percentage
     1180: ("hp_high_pressure", "word", "sensor"),      # Op#15 P1 high-side pressure (kPa)
     1181: ("hp_low_pressure", "word", "sensor"),       # Op#16 P2 low-side pressure (kPa)
     1206: ("hp_flap_valve_step", "word", "sensor"),    # EXV secondary reading (480 = standby)
