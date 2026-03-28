@@ -85,7 +85,8 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # Only present when HP module is active
     # =====================================================================
     504: ("current_offset", "float", "sensor"),        # currentoffset (°C)
-    524: ("thermostat_temp_circuit2", "float", "sensor"),  # Room thermostat at panel addr 100
+    # 524: block-shift prone — was thermostat but now shows byte=0
+    525: ("room_temp_circuit2", "float", "sensor"),      # THERMOSTAT_101 — circuit 2 room thermostat reading
 
     # =====================================================================
     # HP metrics — compressor, fan, pressures (block 1100+)
@@ -104,7 +105,7 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # Midea sensor codes: T1, T3, T4, Tp, Tw_in, Tw_out, Th
     # Source: Midea M-Thermal service manual Table 3-7.1 + PCB connector table
     # =====================================================================
-    1149: ("hp_t1_flow_temp", "word", "sensor"),          # Op#21 T1 — final water outlet temp
+    1149: ("hp_target_temp", "word", "sensor"),             # Leaving water set temp (shows 20 when setpoint=20, NOT actual T1)
     1150: ("hp_evaporator_temp", "word", "sensor"),       # Op#12 T3 — evaporator/fins bottom temp
     1151: ("hp_t4_outdoor_temp", "word", "sensor"),       # Op#13 T4 — outdoor ambient temp
     1152: ("hp_discharge_temp", "word", "sensor"),        # Op#10 Tp — compressor discharge pipe temp
