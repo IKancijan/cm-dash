@@ -3,8 +3,11 @@
 Run this on the Pi while the panel is connected. It captures one broadcast
 cycle and compares each value against the panel's known readings.
 
-Usage:
-    python compare_panel.py
+Usage (from cmio/):
+    python tests/compare_panel.py
+    python tests/compare_panel.py > tests/results/compare_panel/output.txt
+
+Output: stdout (redirect to tests/results/compare_panel/)
 """
 
 import asyncio

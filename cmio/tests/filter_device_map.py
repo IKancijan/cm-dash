@@ -3,9 +3,11 @@ Filter device_map.json to only include parameters useful for the dashboard.
 
 Run after discover.py to create a lean map that reads fast.
 
-Usage:
-    python filter_device_map.py                              # Uses defaults
-    python filter_device_map.py --input full.json --output device_map.json
+Usage (from cmio/):
+    python tests/filter_device_map.py                              # Uses defaults
+    python tests/filter_device_map.py --input full.json --output device_map.json
+
+Output: cmio/device_map.json (overwrites the main param map used by the service)
 """
 
 import argparse
@@ -93,8 +95,10 @@ INCLUDE_KEYWORDS = [
 def main():
     parser = argparse.ArgumentParser(description="Filter device map for dashboard")
     cmio_dir = str(Path(__file__).parent.parent)
-    parser.add_argument("--input", default=f"{cmio_dir}/device_map_full.json", help="Full discovery output")
-    parser.add_argument("--output", default=f"{cmio_dir}/device_map.json", help="Filtered output")
+    parser.add_argument("--input", default=f"{cmio_dir}/device_map_full.json",
+                        help="Full discovery output (default: cmio/device_map_full.json)")
+    parser.add_argument("--output", default=f"{cmio_dir}/device_map.json",
+                        help="Filtered output (default: cmio/device_map.json)")
     args = parser.parse_args()
 
     with open(args.input) as f:

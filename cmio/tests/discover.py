@@ -6,11 +6,13 @@ That file is then used by CMIO to know which parameters to read.
 
 Requires PING registration with a unique src address (default: 200).
 
-Usage:
-    python discover.py                          # Scan and save to device_map.json
-    python discover.py --port /dev/ttyUSB0      # Specify serial port
-    python discover.py --output my_pump.json    # Custom output filename
-    python discover.py --max-index 2000         # Scan more indices
+Usage (from cmio/):
+    python tests/discover.py                          # Save to tests/results/discover/device_map.json
+    python tests/discover.py --port /dev/ttyUSB0      # Specify serial port
+    python tests/discover.py --output my_pump.json    # Custom output filename
+    python tests/discover.py --max-index 2000         # Scan more indices
+
+Output: tests/results/discover/
 """
 
 import argparse
@@ -92,7 +94,8 @@ def main():
     parser.add_argument("--port", default="/dev/ttyUSB0", help="Serial port")
     parser.add_argument("--baudrate", type=int, default=115200, help="Baudrate")
     default_output = str(Path(__file__).parent / "results" / "discover" / "device_map.json")
-    parser.add_argument("--output", default=default_output, help="Output file")
+    parser.add_argument("--output", default=default_output,
+                        help="Output file (default: tests/results/discover/device_map.json)")
     parser.add_argument("--max-index", type=int, default=1500, help="Max param index")
     parser.add_argument("--src", type=int, default=ADDR_PI, help="Our address on the bus")
     args = parser.parse_args()

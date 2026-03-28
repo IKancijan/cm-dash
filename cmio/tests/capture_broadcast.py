@@ -18,9 +18,12 @@ Value interpretation by length:
 - N bytes with null: null-terminated STRING
 - Other:   RAW hex
 
-Usage:
-    python capture_broadcast.py
-    python capture_broadcast.py --port /dev/ttyUSB0 --cycles 2
+Usage (from cmio/):
+    python tests/capture_broadcast.py
+    python tests/capture_broadcast.py --port /dev/ttyUSB0 --cycles 2
+    python tests/capture_broadcast.py > tests/results/capture_broadcast/output.txt
+
+Output: stdout (redirect to tests/results/capture_broadcast/)
 """
 
 import argparse

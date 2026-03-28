@@ -10,8 +10,11 @@ Searches for:
 - Pump/relay booleans
 - State values (0-3 range for off/heating/pause/dhw)
 
-Usage:
-    python diagnose_broadcast.py
+Usage (from cmio/):
+    python tests/diagnose_broadcast.py
+    python tests/diagnose_broadcast.py > tests/results/diagnose_broadcast/output.txt
+
+Output: stdout (redirect to tests/results/diagnose_broadcast/)
 """
 
 import asyncio
