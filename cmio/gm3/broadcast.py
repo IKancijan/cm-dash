@@ -77,7 +77,8 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # =====================================================================
     463: ("heating_source_pump", "byte", "sensor"),    # HeatSourceMainPumpState: 0=off, 1=on
     1048: ("eco_mode", "word", "sensor"),              # 0=off, 64=on-1, 192=on-2
-    1055: ("hp1_mode", "word", "sensor"),              # MODONOFF: 0=Off, 2=Heating/Active
+    # 1055: NOT MODONOFF — broadcast indices ≠ regParams tile IDs.
+    #       Stays 0 even when compressor is running. Real MODONOFF TBD.
 
     # =====================================================================
     # Heat pump operational (blocks 400-600)
@@ -228,20 +229,11 @@ class BroadcastReader:
             **self._sensors,
         }
 
-        # Derive hp1_state from MODONOFF (idx 1055)
-        # Observed values: 0=Off, 2=Heating/Active
-        # Fallback: use compressor frequency if MODONOFF not yet received
-        hp1_mode = self._sensors.get("hp1_mode")
+        # Derive hp1_state from compressor frequency
+        # TODO: find real MODONOFF broadcast index (regParams tile 1055 ≠ broadcast idx)
         freq = self._sensors.get("hp_compressor_freq", 0)
 
-        if hp1_mode is not None:
-            if hp1_mode == 0:
-                data["hp1_state"] = "off"
-            elif hp1_mode == 2:
-                data["hp1_state"] = "heating"
-            else:
-                data["hp1_state"] = f"mode-{hp1_mode}"
-        elif freq and freq > 0:
+        if freq and freq > 0:
             data["hp1_state"] = "heating"
         else:
             data["hp1_state"] = "off"
@@ -270,9 +262,8 @@ class BroadcastReader:
         eco_names = {0: "off", 64: "on-1", 192: "on-2"}
         data["eco_mode_name"] = eco_names.get(eco_raw, f"unknown-{eco_raw}")
 
-        # HP module online: consider online if MODONOFF is reporting any value
-        # (absent = module not communicating)
-        data["hp_module_online"] = hp1_mode is not None
+        # HP module online: consider online if HP temps are being reported
+        data["hp_module_online"] = self._sensors.get("hp_t1_flow_temp") is not None
 
         return data
 

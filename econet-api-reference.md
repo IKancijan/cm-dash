@@ -145,8 +145,11 @@ Auth: HTTP Basic (`admin`/`admin` by default)
 ### HP State Values (MODONOFF)
 
 From web UI translations: 0=Cooling, 1=Heating, 2=Buffer, 3=DHW, but actual behavior observed:
-- `0` = Off (compressor stopped, system idle)
-- `2` = Heating/Active (compressor running)
+- `0` = seen during active heating (compressor running)
+- `2` = seen during pause/standby (compressor stopped)
+
+> Note: regParams tile ID 1055 does NOT map to the same broadcast stream index.
+> The real broadcast index for MODONOFF is TBD.
 
 ### Component Schema State (from regParams.schemaParams)
 

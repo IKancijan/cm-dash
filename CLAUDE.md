@@ -102,7 +102,7 @@ curr.Circuit2thermostatTemp — Circuit 2 thermostat
 curr.MODwaterinlettemp     — HP water inlet
 curr.MODwateroutlettemp    — HP water outlet
 curr.MODOperatingfrequency — Compressor frequency (Hz)
-curr.MODONOFF              — HP on/off state (0=Off, 2=Heating/Active)
+curr.MODONOFF              — HP on/off state (0=Heating, 2=Pause — counterintuitive)
 ```
 
 ### Key editParams Parameters
