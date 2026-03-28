@@ -95,7 +95,10 @@ These fields were previously computed by CMIO but are now the frontend's respons
 | Heating pump running | `heating_source_pump > 0` | `heating_source_pump` |
 | Outside temp (blended) | Use `hp_t4_outdoor_temp` as base; prefer `weather_temp_adc` if within ±2°C | `hp_t4_outdoor_temp`, `weather_temp_adc` |
 | Eco mode label | 0→off, 64→on-1, 192→on-2 | `eco_mode` |
-| HP module online | `hp_target_temp` field exists | `hp_target_temp` |
+| HP module online | `hp_t1_water_temp` field exists | `hp_t1_water_temp` |
+| COP | `(flow_m3h × ΔT × 1163) / (hp_current_amps × 230 × 1.6)` | `hp_water_inlet_temp`, `hp_water_outlet_temp`, `hp_current_amps` |
+
+COP notes: ΔT = `hp_water_outlet_temp - hp_water_inlet_temp`. Flow rate not in broadcast — user-configured constant (~1.2 m³/h). `hp_current_amps` is DC side, multiply by ~1.6 for AC estimate. Only calculate when `hp_compressor_freq > 0`.
 
 ## Debug API
 
