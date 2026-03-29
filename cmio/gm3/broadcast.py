@@ -222,6 +222,7 @@ class BroadcastReader:
         self.transport = transport
         self.flush_callback = flush_callback
         self.history_interval = history_interval
+        self.write_lock = asyncio.Lock()  # Held during writes to pause broadcast reads
         self._sensors: dict[str, Any] = {}
 
         # Block tracking: detect structure changes between cycles
@@ -437,7 +438,8 @@ class BroadcastReader:
         last_offset = -1
 
         while True:
-            frame = await self.transport.read_frame(timeout=5.0)
+            async with self.write_lock:
+                frame = await self.transport.read_frame(timeout=5.0)
             if not frame:
                 continue
 

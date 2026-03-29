@@ -155,22 +155,25 @@ async def handle_write(request: web.Request) -> web.Response:
             status=500,
         )
 
+    reader = request.app["reader"]
+
     try:
-        if param:
-            success = await device.write_param(param, value)
-        else:
-            # Find slug by param_id
-            slug = None
-            for s, p in device.device_map.items():
-                if p.id == param_id:
-                    slug = s
-                    break
-            if not slug:
-                return web.json_response(
-                    {"error": f"param_id {param_id} not found in device map"},
-                    status=404,
-                )
-            success = await device.write_param(slug, value)
+        async with reader.write_lock:
+            if param:
+                success = await device.write_param(param, value)
+            else:
+                # Find slug by param_id
+                slug = None
+                for s, p in device.device_map.items():
+                    if p.id == param_id:
+                        slug = s
+                        break
+                if not slug:
+                    return web.json_response(
+                        {"error": f"param_id {param_id} not found in device map"},
+                        status=404,
+                    )
+                success = await device.write_param(slug, value)
 
         return web.json_response({"success": success, "param": param or slug, "value": value})
 
@@ -218,28 +221,31 @@ async def handle_write_panel(request: web.Request) -> web.Response:
             status=500,
         )
 
+    reader = request.app["reader"]
+
     try:
-        if command == "eco_mode":
-            value = body.get("value")
-            if value not in ("off", "on-1", "on-2"):
+        async with reader.write_lock:
+            if command == "eco_mode":
+                value = body.get("value")
+                if value not in ("off", "on-1", "on-2"):
+                    return web.json_response(
+                        {"error": "value must be 'off', 'on-1', or 'on-2'"},
+                        status=400,
+                    )
+                success = await device.set_eco_mode(value)
+
+            elif command == "hp_start":
+                circuits = body.get("circuits")
+                success = await device.hp_start(circuits)
+
+            elif command == "hp_stop":
+                success = await device.hp_stop()
+
+            else:
                 return web.json_response(
-                    {"error": "value must be 'off', 'on-1', or 'on-2'"},
+                    {"error": f"unknown command: {command} (use eco_mode, hp_start, hp_stop)"},
                     status=400,
                 )
-            success = await device.set_eco_mode(value)
-
-        elif command == "hp_start":
-            circuits = body.get("circuits")
-            success = await device.hp_start(circuits)
-
-        elif command == "hp_stop":
-            success = await device.hp_stop()
-
-        else:
-            return web.json_response(
-                {"error": f"unknown command: {command} (use eco_mode, hp_start, hp_stop)"},
-                status=400,
-            )
 
         return web.json_response({"success": success, "command": command})
 
