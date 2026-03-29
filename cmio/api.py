@@ -11,6 +11,7 @@ Endpoints:
     GET  /api/raw/{index}      — single broadcast index value
     GET  /api/blocks           — block structure (offsets, sizes)
     POST /api/write            — write parameter (requires API_WRITES_ENABLED)
+    POST /api/write_panel      — panel commands: eco_mode, hp_start, hp_stop (requires API_WRITES_ENABLED)
 """
 
 import json
@@ -44,6 +45,7 @@ def create_app(reader, transport=None, writes_enabled: bool = False) -> web.Appl
 
     if writes_enabled:
         app.router.add_post("/api/write", handle_write)
+        app.router.add_post("/api/write_panel", handle_write_panel)
 
     return app
 
@@ -144,19 +146,13 @@ async def handle_write(request: web.Request) -> web.Response:
             status=400,
         )
 
-    # Lazy-init write device on first use
-    if request.app["write_device"] is None:
-        from cmcu_reader import get_write_device
-        try:
-            device = await get_write_device(request.app["transport"])
-            request.app["write_device"] = device
-        except Exception as e:
-            return web.json_response(
-                {"error": f"failed to register write device: {e}"},
-                status=500,
-            )
-
-    device = request.app["write_device"]
+    try:
+        device = await _get_write_device(request)
+    except Exception as e:
+        return web.json_response(
+            {"error": f"failed to register write device: {e}"},
+            status=500,
+        )
 
     try:
         if param:
@@ -176,6 +172,75 @@ async def handle_write(request: web.Request) -> web.Response:
             success = await device.write_param(slug, value)
 
         return web.json_response({"success": success, "param": param or slug, "value": value})
+
+    except Exception as e:
+        return web.json_response({"error": str(e)}, status=500)
+
+
+async def _get_write_device(request: web.Request):
+    """Lazy-init and return the GM3Device for panel/param writes."""
+    if request.app["write_device"] is None:
+        from cmcu_reader import get_write_device
+        device = await get_write_device(request.app["transport"])
+        request.app["write_device"] = device
+    return request.app["write_device"]
+
+
+async def handle_write_panel(request: web.Request) -> web.Response:
+    """POST /api/write_panel — execute panel-write commands (eco mode, HP start/stop).
+
+    Body: {"command": "eco_mode", "value": "on-1"}
+          {"command": "hp_start"}
+          {"command": "hp_start", "circuits": [2]}
+          {"command": "hp_stop"}
+    """
+    if not request.app["writes_enabled"]:
+        return web.json_response(
+            {"error": "writes disabled (set API_WRITES_ENABLED=true)"},
+            status=403,
+        )
+
+    try:
+        body = await request.json()
+    except json.JSONDecodeError:
+        return web.json_response({"error": "invalid JSON body"}, status=400)
+
+    command = body.get("command")
+    if not command:
+        return web.json_response({"error": "missing 'command' field"}, status=400)
+
+    try:
+        device = await _get_write_device(request)
+    except Exception as e:
+        return web.json_response(
+            {"error": f"failed to register write device: {e}"},
+            status=500,
+        )
+
+    try:
+        if command == "eco_mode":
+            value = body.get("value")
+            if value not in ("off", "on-1", "on-2"):
+                return web.json_response(
+                    {"error": "value must be 'off', 'on-1', or 'on-2'"},
+                    status=400,
+                )
+            success = await device.set_eco_mode(value)
+
+        elif command == "hp_start":
+            circuits = body.get("circuits")
+            success = await device.hp_start(circuits)
+
+        elif command == "hp_stop":
+            success = await device.hp_stop()
+
+        else:
+            return web.json_response(
+                {"error": f"unknown command: {command} (use eco_mode, hp_start, hp_stop)"},
+                status=400,
+            )
+
+        return web.json_response({"success": success, "command": command})
 
     except Exception as e:
         return web.json_response({"error": str(e)}, status=500)
