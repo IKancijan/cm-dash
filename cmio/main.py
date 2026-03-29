@@ -80,6 +80,16 @@ async def run(config: dict, use_firebase: bool = True) -> None:
             history_interval=config["history_interval"],
         )
 
+        # Register write device before broadcast reader claims the transport
+        write_device = None
+        if config["api_writes_enabled"]:
+            from cmcu_reader import get_write_device
+            try:
+                write_device = await get_write_device(transport)
+                logger.info("Write device registered (src=%d)", config["src_address"])
+            except Exception:
+                logger.warning("Write device registration failed — writes will be unavailable")
+
         # Start debug API if enabled
         if config["api_enabled"]:
             from api import start_api
@@ -89,6 +99,7 @@ async def run(config: dict, use_firebase: bool = True) -> None:
                     transport,
                     port=config["api_port"],
                     writes_enabled=config["api_writes_enabled"],
+                    write_device=write_device,
                 )
             )
 

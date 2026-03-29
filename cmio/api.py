@@ -23,19 +23,20 @@ from aiohttp import web
 logger = logging.getLogger(__name__)
 
 
-def create_app(reader, transport=None, writes_enabled: bool = False) -> web.Application:
+def create_app(reader, transport=None, writes_enabled: bool = False, write_device=None) -> web.Application:
     """Create the aiohttp application with all routes.
 
     Args:
         reader: BroadcastReader instance (for snapshot, raw data, health)
         transport: GM3SerialTransport instance (needed for writes)
         writes_enabled: Whether POST /api/write is active
+        write_device: Pre-registered GM3Device (registered before broadcast loop starts)
     """
     app = web.Application()
     app["reader"] = reader
     app["transport"] = transport
     app["writes_enabled"] = writes_enabled
-    app["write_device"] = None  # Lazy-init on first write
+    app["write_device"] = write_device
 
     app.router.add_get("/api/health", handle_health)
     app.router.add_get("/api/snapshot", handle_snapshot)
@@ -246,9 +247,9 @@ async def handle_write_panel(request: web.Request) -> web.Response:
         return web.json_response({"error": str(e)}, status=500)
 
 
-async def start_api(reader, transport, port: int = 8080, writes_enabled: bool = False) -> None:
+async def start_api(reader, transport, port: int = 8080, writes_enabled: bool = False, write_device=None) -> None:
     """Start the HTTP API server as an asyncio task."""
-    app = create_app(reader, transport, writes_enabled)
+    app = create_app(reader, transport, writes_enabled, write_device)
     runner = web.AppRunner(app)
     await runner.setup()
     site = web.TCPSite(runner, "0.0.0.0", port)
