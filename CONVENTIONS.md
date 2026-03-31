@@ -27,9 +27,13 @@ devices/{device_id}/
   ├── device_id              ← string (e.g. "196SDHKA551GCPM60ZJ42RA")
   ├── registered_at          ← ISO timestamp
   ├── ecosystem              ← array of bus devices [{address, type, firmware...}]
+  ├── installation           ← installation config (circuits, dhw, buffer, hp_modules...)
   │
-  └── history/
-      └── {YYYYMMDD_HHmmss}  ← append-only sensor log (UTC timestamps as doc IDs)
+  ├── history/
+  │   └── {YYYYMMDD_HHmmss}  ← append-only sensor log (UTC timestamps as doc IDs)
+  │
+  └── alarms/
+      └── {YYYYMMDD_HHmmss}  ← alarm events (code + timestamp, written on change)
 
 current/{device_id}          ← latest sensor snapshot (overwritten by cmio)
 ```

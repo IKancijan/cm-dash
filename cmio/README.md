@@ -47,6 +47,18 @@ Fields are organized by device-level category, matching the HPCU360iCMP controll
 | `circulation` | DHW circ pump | circulation_state |
 | `econet` | ecoNET300 module | econet_firmware |
 
+### Alarm Log
+
+Path: `devices/{device_id}/alarms/{YYYYMMDD_HHmmss}`
+
+Written automatically when `centrometal_alarms` changes. Each doc:
+
+```json
+{"code": 10, "timestamp": "2026-03-27T21:23:04Z", "_source": "cmcu_reader"}
+```
+
+When the alarm clears: `{"code": 0, "cleared": true, "timestamp": "...", "_source": "cmcu_reader"}`
+
 ### Metadata Fields
 
 | Field | Type | Description |
