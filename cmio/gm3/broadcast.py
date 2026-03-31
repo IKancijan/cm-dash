@@ -266,6 +266,12 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1226: ("hp2_on_off", "word", "hp_state"),             # MOD_ON_OFF2
     1227: ("hp3_on_off", "word", "hp_state"),             # MOD_ON_OFF3
     1228: ("hp4_on_off", "word", "hp_state"),             # MOD_ON_OFF4
+
+    # =====================================================================
+    # CONTROLLER — active alarms bitmask
+    # Device map ID 1216
+    # =====================================================================
+    1216: ("centrometal_alarms", "word", "heat_source"),    # Active alarm bitmask (0=no alarms)
 }
 
 
