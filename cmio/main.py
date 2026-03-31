@@ -31,7 +31,8 @@ from dotenv import load_dotenv
 
 from cmcu_reader import run_reader
 from firebase_push import init_firebase, make_push_callback
-from gm3.broadcast import BroadcastReader
+from gm3.broadcast import BROADCAST_MAP, BroadcastReader
+from gm3.installation import InstallationConfig
 from gm3.transport import GM3SerialTransport
 
 load_dotenv()
@@ -74,10 +75,20 @@ async def run(config: dict, use_firebase: bool = True) -> None:
     await transport.connect()
 
     try:
+        # Load installation config to filter broadcast map
+        install_path = os.path.join(os.path.dirname(__file__), "installation.json")
+        install_config = InstallationConfig(install_path)
+        active_map = install_config.filter_map(BROADCAST_MAP)
+        logger.info(
+            "Installation config: %d/%d broadcast entries active (circuits=%s)",
+            len(active_map), len(BROADCAST_MAP), install_config.circuits,
+        )
+
         reader = BroadcastReader(
             transport=transport,
             flush_callback=flush_callback,
             history_interval=config["history_interval"],
+            active_map=active_map,
         )
 
         # Register write device before broadcast reader claims the transport

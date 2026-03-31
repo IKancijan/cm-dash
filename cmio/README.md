@@ -24,38 +24,28 @@ python main.py --device-id pump-cabin
 
 ## Firestore Data Schema
 
-All fields written to `devices/{device_id}/current/live` and `devices/{device_id}/history/{timestamp}`.
+All fields written to `current/{device_id}` (live) and `devices/{device_id}/history/{timestamp}`.
 
 Every field below is **raw broadcast data** — no computed or derived values.
 
-### Sensor Fields (from BROADCAST_MAP)
+### Data Categories
 
-| Field | Type | Unit | Source | Description |
-|-------|------|------|--------|-------------|
-| `circuit2_current_temp` | float | °C | ADC | Circuit 2 current temperature |
-| `crossover_temp_heating` | float | °C | ADC | Heating crossover temperature |
-| `current_offset` | float | °C | Broadcast | Temperature offset |
-| `dhw_current_temp` | float | °C | ADC | DHW (domestic hot water) tank temperature |
-| `eco_mode` | int | — | Broadcast | Eco mode raw value (0=off, 64=on-1, 192=on-2) |
-| `heating_source_pump` | int | — | Broadcast | Circulation pump state (0=off, 1=on) |
-| `heating_work_state` | int | — | Broadcast | Work state (0=Off, 1=Comfort, 2=Eco, 3=Auto) |
-| `hp_compressor_freq` | int | Hz | HP module | Compressor operating frequency (0=stopped) |
-| `hp_current_amps` | int | A | HP module | Compressor current draw |
-| `hp_discharge_temp` | int | °C | HP Tp | Compressor discharge pipe temp |
-| `hp_evaporator_temp` | int | °C | HP T3 | Evaporator/fins bottom temp (outdoor HX) |
-| `hp_fan_rpm` | int | RPM | HP module | Fan speed |
-| `hp_flap_valve_step` | int | step | HP module | Flap valve position (480=standby) |
-| `hp_high_pressure` | int | kPa | HP P1 | High-side refrigerant pressure |
-| `hp_low_pressure` | int | kPa | HP P2 | Low-side refrigerant pressure |
-| `hp_suction_temp` | int | °C | HP Th | Suction/return-air pipe temp ✓ |
-| `hp_t1_water_temp` | int | °C | HP T1 | Final water outlet temp ✓ |
-| `hp_t2_liquid_temp` | int | °C | HP T2 | Plate HX refrigerant liquid pipe temp ✓ |
-| `hp_t2b_gas_temp` | int | °C | HP T2B | Plate HX refrigerant gas pipe temp ✓ |
-| `hp_t4_outdoor_temp` | int | °C | HP T4 | Outdoor ambient temp — most reliable ✓ |
-| `hp_valve_step` | int | step | HP module | EXV expansion valve position (0-480) |
-| `room_temp_circuit2` | float | °C | Thermostat | Circuit 2 room thermostat reading (actual room temp) |
-| `target_room_temp` | float | °C | Broadcast | Room/comfort temperature setpoint |
-| `weather_temp_adc` | float | °C | ADC | Weather sensor (precise but can glitch during block shifts) |
+Fields are organized by device-level category, matching the HPCU360iCMP controller's parameter groups:
+
+| Category | Description | Fields |
+|----------|-------------|--------|
+| `controller` | Device identity (static) | firmware_version, hardware_version, serial_number, device_uid, board_revision, firmware_date |
+| `buffer` | Buffer tank | water_heater_temp, lower_buffer_temp, buffer_state |
+| `dhw` | Domestic hot water | dhw_current_temp, dhw_state |
+| `circuit` | Heating circuits 1-7 | circuit{N}_current_temp, circuit{N}_work_state, circuit{N}_calc_temp, circuit{N}_active, circuit{N}_mixer_state, target_room_temp, heating_work_state |
+| `heat_source` | Heat source & pump control | heating_source_pump, crossover_temp_heating, current_offset, eco_mode, compressor_speed, heating_cooling, heating_or_cooling, current_source_work, lack_flow_state, current_flow |
+| `thermostat` | Room thermostats | room_temp_circuit2 (dynamic scan) |
+| `weather` | Outdoor sensor | weather_temp_adc |
+| `hp_sensor` | HP module temperatures | hp_t1_water_temp, hp_water_inlet_temp, hp_water_outlet_temp, hp_evaporator_temp, hp_t4_outdoor_temp, hp_discharge_temp, hp_suction_temp, hp_t2_liquid_temp, hp_t2b_gas_temp, hp_high_pressure, hp_low_pressure, hp_t5_temp, hp_ta_temp, hp_settings_temp, hp_fins_surface_temp, hp_tb1_temp, hp_tb2_temp, hp_current_1, hp_current_2 |
+| `hp_state` | HP module operational | hp_compressor_freq, hp_current_amps, hp_fan_rpm, hp_valve_step, hp_flap_valve_step, hp_load_percent, hp_compressor_rpm, hp_odu_current, hp_odu_voltage, hp_pmv_opening, hp_model, hp_program_version, hp_current_error, hp_error_1-3, hp_status_bit1/2, hp_unit_type, hp_horsepower, hp_capacity_req, hp_revised_energy_req, hp_error_code |
+| `energy` | Energy metering | periodic_energy, total_energy, work_time, periodic_work_time |
+| `circulation` | DHW circ pump | circulation_state |
+| `econet` | ecoNET300 module | econet_firmware |
 
 ### Metadata Fields
 
@@ -64,19 +54,22 @@ Every field below is **raw broadcast data** — no computed or derived values.
 | `timestamp` | string | ISO 8601 UTC timestamp of the reading |
 | `_source` | string | Always `"cmcu_reader"` (added by firebase_push) |
 
-### Not-Connected Sensors
+### Installation Config
 
-These fields are defined in the broadcast map but filtered out when the sensor is not physically connected:
+Not every installation has the same subsystems. The `installation` field on the Firestore device doc (`devices/{device_id}`) tells the frontend which subsystems are active:
 
-| Field | Condition |
-|-------|-----------|
-| `water_heater_temp` | ADC reads 999.0 (no sensor) |
-| `lower_buffer_temp` | ADC reads 999.0 (no sensor) |
-| `hp_water_outlet_temp` | ADC reads 999.0 (no sensor) |
-| `circuit1_current_temp` | ADC reads 999.0 (no sensor) |
-| `hp_tb1_temp` | Word value 255 (not connected) |
-| `hp_low_pressure` | May be absent if HP module not reporting |
-| `hp_suction_temp` | May be absent if HP module not reporting |
+```json
+{
+  "circuits": [2],
+  "dhw_enabled": false,
+  "buffer_enabled": true,
+  "hp_modules": 1,
+  "circulation_enabled": false,
+  "energy_metering": false
+}
+```
+
+Generated by `register.py` during setup. CMIO uses this to filter the broadcast map at runtime.
 
 ### Notes for Frontend
 
@@ -84,6 +77,7 @@ These fields are defined in the broadcast map but filtered out when the sensor i
 - All temperature fields from HP module are **int** (whole °C, e.g., 35°C)
 - Fields may be **absent** if the sensor is not connected — always handle missing fields
 - All derivation logic (hp state, outside temp blending, eco mode labels, online status) belongs in the frontend
+- Read `devices/{device_id}.installation` to know which subsystems exist
 
 ### Frontend Derivation Guide
 

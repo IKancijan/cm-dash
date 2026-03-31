@@ -32,6 +32,7 @@ from gm3.broadcast import (
     decode_value,
     parse_broadcast_payload,
 )
+from gm3.installation import InstallationConfig
 from gm3.const import (
     ADDR_BOILER,
     ADDR_PI,
@@ -68,6 +69,30 @@ ECOSYSTEM_PARAMS = {
     "module_c_hw_version": (396, 7), # FLOAT
     "module_c_fw_version": (397, 7), # FLOAT
     "module_b_c_available": (392, 4),  # BYTE — available expansion devices
+}
+
+# Params to read for installation auto-detection
+# (param_id, type_id) — matches device_map.json
+INSTALLATION_DETECT_PARAMS = {
+    # Circuit active flags (BYTE: 0=inactive, 1=active)
+    # Note: Circuit2 and Circuit7 have no "active" param in device map.
+    # Circuit2 uses Circuit2State (282), Circuit7 uses thermostat check.
+    "circuit1_active": (279, 4),
+    "circuit2_state": (282, 4),     # Circuit2State — non-zero = exists
+    "circuit3_active": (901, 4),
+    "circuit4_active": (987, 4),
+    "circuit5_active": (1038, 4),
+    "circuit6_active": (781, 4),
+    # Subsystem states
+    "dhw_state": (102, 4),          # HDWSTATE
+    "buffer_state": (182, 4),       # BuforSTATE
+    "circulation_state": (432, 4),  # CirculationState
+    "energy_settings": (914, 4),    # energySettings
+    # HP module on/off
+    "hp1_on_off": (1055, 5),        # MOD_ON_OFF
+    "hp2_on_off": (1226, 5),        # MOD_ON_OFF2
+    "hp3_on_off": (1227, 5),        # MOD_ON_OFF3
+    "hp4_on_off": (1228, 5),        # MOD_ON_OFF4
 }
 
 
@@ -125,6 +150,58 @@ def decode_raw(raw: bytes, type_id: int) -> Any:
     return raw.hex()
 
 
+async def detect_installation(
+    transport: GM3SerialTransport,
+    src_address: int,
+) -> dict[str, Any]:
+    """Auto-detect which subsystems are active on this controller.
+
+    Reads key parameters to determine which circuits, DHW, buffer, etc.
+    are configured. Returns a dict suitable for InstallationConfig.
+    """
+    raw: dict[str, Any] = {}
+    for name, (param_id, type_id) in INSTALLATION_DETECT_PARAMS.items():
+        if param_id is None:
+            continue
+        val = await read_param(transport, src_address, param_id, type_id)
+        raw[name] = val
+        if val is not None:
+            logger.info("  %s (id=%d) = %s", name, param_id, val)
+
+    # Determine active circuits
+    circuits = []
+    if raw.get("circuit1_active"):
+        circuits.append(1)
+    if raw.get("circuit2_state") is not None and raw.get("circuit2_state") != 0:
+        circuits.append(2)
+    for n in range(3, 7):
+        if raw.get(f"circuit{n}_active"):
+            circuits.append(n)
+    # Circuit 7 has no active flag — omit unless user adds manually
+
+    # Count HP modules
+    hp_modules = 0
+    if raw.get("hp1_on_off") is not None:
+        hp_modules = 1
+    if raw.get("hp2_on_off") is not None and raw.get("hp2_on_off") != 0:
+        hp_modules = 2
+    if raw.get("hp3_on_off") is not None and raw.get("hp3_on_off") != 0:
+        hp_modules = 3
+    if raw.get("hp4_on_off") is not None and raw.get("hp4_on_off") != 0:
+        hp_modules = 4
+    if hp_modules == 0:
+        hp_modules = 1  # At least 1 HP module on a heat pump controller
+
+    return {
+        "circuits": circuits if circuits else [1, 2],  # Sensible default
+        "dhw_enabled": raw.get("dhw_state") is not None and raw.get("dhw_state") != 0,
+        "buffer_enabled": raw.get("buffer_state") is not None and raw.get("buffer_state") != 0,
+        "hp_modules": hp_modules,
+        "circulation_enabled": raw.get("circulation_state") is not None and raw.get("circulation_state") != 0,
+        "energy_metering": raw.get("energy_settings") is not None and raw.get("energy_settings") != 0,
+    }
+
+
 async def collect_all(
     serial_port: str,
     baudrate: int,
@@ -139,7 +216,7 @@ async def collect_all(
 
     info: dict[str, str] = {}
     info_keys = {
-        name for _, (name, _, cat) in BROADCAST_MAP.items() if cat == "info"
+        name for _, (name, _, cat) in BROADCAST_MAP.items() if cat in ("controller", "econet")
     }
     bus_devices: dict[int, dict] = {}
 
@@ -233,20 +310,26 @@ async def collect_all(
     finally:
         await transport.close()
 
+        # Phase 4: Auto-detect installation
+        logger.info("Phase 4: Detecting installation config...")
+        installation = await detect_installation(transport, src_address)
+        logger.info("  Detected: %s", json.dumps(installation, indent=2))
+
     # Build ecosystem list (exclude our own Pi address)
     ecosystem = [
         d for addr, d in sorted(bus_devices.items()) if addr != src_address
     ]
 
-    return ecosystem
+    return ecosystem, installation
 
 
 def write_to_firestore(
     device_id: str,
     ecosystem: list[dict],
+    installation: dict[str, Any],
     credentials_path: str,
 ) -> None:
-    """Write device info to Firestore at devices/{device_id}.info."""
+    """Write device info to Firestore at devices/{device_id}."""
     from firebase_push import init_firebase
     from firebase_admin import firestore
 
@@ -258,10 +341,11 @@ def write_to_firestore(
         "device_id": device_id,
         "registered_at": datetime.now(timezone.utc).isoformat(),
         "ecosystem": ecosystem,
+        "installation": installation,
     }
 
     device_ref.set(doc)
-    logger.info("Registered device %s in Firestore", device_id)
+    logger.info("Registered device %s in Firestore (with installation config)", device_id)
 
 
 def main():
@@ -282,12 +366,23 @@ def main():
         logger.error("DEVICE_ID is required. Set it in .env or pass --device-id")
         sys.exit(1)
 
-    ecosystem = asyncio.run(collect_all(serial_port, baudrate, src_address))
-    if not ecosystem:
+    result = asyncio.run(collect_all(serial_port, baudrate, src_address))
+    if not result or not result[0]:
         sys.exit(1)
+
+    ecosystem, installation = result
 
     print(f"\nEcosystem ({len(ecosystem)} device(s)):")
     print(json.dumps(ecosystem, indent=2))
+
+    print(f"\nInstallation config:")
+    print(json.dumps(installation, indent=2))
+
+    # Save installation.json locally (used by main.py on next startup)
+    install_config = InstallationConfig.from_detected(installation)
+    install_path = os.path.join(os.path.dirname(__file__), "installation.json")
+    install_config.save(install_path)
+    print(f"\nSaved {install_path}")
 
     if args.dry_run:
         print("\n(dry run — not writing to Firestore)")
@@ -297,8 +392,8 @@ def main():
         logger.error("FIREBASE_CREDENTIALS_PATH not set. Cannot write to Firestore.")
         sys.exit(1)
 
-    write_to_firestore(device_id, ecosystem, credentials_path)
-    print(f"\nWritten to devices/{device_id}.info in Firestore.")
+    write_to_firestore(device_id, ecosystem, installation, credentials_path)
+    print(f"\nWritten to devices/{device_id} in Firestore.")
 
 
 if __name__ == "__main__":

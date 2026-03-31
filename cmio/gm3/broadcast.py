@@ -27,109 +27,245 @@ logger = logging.getLogger(__name__)
 # Temperature sentinel — means sensor not connected
 TEMP_NOT_CONNECTED = 999.0
 
+# Categories that contain static device info (not live sensor data).
+# These are collected once during registration and skipped in the broadcast cycle.
+STATIC_CATEGORIES = {"controller", "econet"}
+
 # Broadcast index → (name, value_type, category) mapping
-# category: "info" (static, sent once), "sensor" (dynamic, every flush)
+#
+# Categories are derived from the HPCU360iCMP device_map.json parameter groups:
+#   controller  — Device identity, firmware, hardware (static, reported once)
+#   adc         — Hardwired NTC probe sensors on controller analog inputs
+#   buffer      — Buffer tank temperatures
+#   dhw         — Domestic hot water tank temperature
+#   circuit     — Heating circuit temps and states (circuits 1-7)
+#   heat_source — Heat source pump, compressor PID, flow control
+#   thermostat  — Room thermostat readings (wireless zone sensors)
+#   weather     — Outdoor temperature sensor
+#   econet      — ecoNET300 network module info
+#   hp_sensor   — HP module temperature readback (Midea T-sensors)
+#   hp_state    — HP module operational readback (freq, amps, pressures, errors)
+#   energy      — Energy metering, work time counters
+#   circulation — DHW circulation pump state
+#
 # value_type: "float", "word", "byte", "str"
+#
+# The full map includes ALL readings any HPCU360iCMP installation could have.
+# Use InstallationConfig to filter down to the active subsystems at runtime.
+# Unconnected sensors are also filtered at decode time (999.0 for floats,
+# 255/65535 for words).
+
 BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
-    # --- Device info (static, reported once) ---
-    0:  ("firmware_version", "str", "info"),
-    1:  ("hardware_version", "str", "info"),
-    9:  ("serial_number", "str", "info"),
-    10: ("device_uid", "str", "info"),
-    12: ("board_revision", "str", "info"),
-    13: ("firmware_date", "str", "info"),
 
     # =====================================================================
-    # ADCA/ADCB sensors — controller's analog inputs (float °C)
+    # CONTROLLER — device identity (static, reported once)
+    # Device map IDs 0-18
+    # =====================================================================
+    0:  ("firmware_version", "str", "controller"),
+    1:  ("hardware_version", "str", "controller"),
+    9:  ("serial_number", "str", "controller"),
+    10: ("device_uid", "str", "controller"),
+    12: ("board_revision", "str", "controller"),
+    13: ("firmware_date", "str", "controller"),
+
+    # =====================================================================
+    # ADC — controller's analog sensor inputs (float °C)
+    # Device map IDs 31-39 (ADCA0-ADCA7, ADCB0)
     # 999.0 = sensor not connected (filtered out automatically)
     #
-    # VERIFIED against simultaneous panel CSV + broadcast capture (2026-03-26 17:33)
+    # VERIFIED against simultaneous panel CSV + broadcast capture (2026-03-26)
     # Panel #1:  Weather temp    = 3.24  → idx 37 = 3.16 ✓
     # Panel #5:  DHW current     = 10.65 → idx 34 = 10.63 ✓
     # Panel #46: Circuit 2 curr  = 15.43 → idx 32 = 15.41 ✓
     # Panel #37: Crossover temp  = 12.61 → idx 36 = 12.50 ✓
     # =====================================================================
-    31: ("water_heater_temp", "float", "sensor"),      # ADCA0 — panel #35 buffer upper (not connected: 999)
-    32: ("circuit2_current_temp", "float", "sensor"),  # ADCA1 — panel #46 Circuit 2 current temp
-    33: ("lower_buffer_temp", "float", "sensor"),      # ADCA2 — panel #36 buffer lower (not connected: 999)
-    34: ("dhw_current_temp", "float", "sensor"),       # ADCA3 — panel #5 DHW (domestic hot water) tank temp
-    35: ("hp_water_outlet_temp", "float", "sensor"),   # ADCA4 — panel #24 Water outlet (not connected: 999)
-    36: ("crossover_temp_heating", "float", "sensor"), # ADCA5 — panel #37 Preset crossover temp (heating)
-    37: ("weather_temp_adc", "float", "sensor"),        # ADCA6 — panel #1 Weather temp (unstable during block shifts, use hp_t4 instead)
-    # 38: ADCA7 — not connected
-    39: ("circuit1_current_temp", "float", "sensor"),  # ADCB0 — panel #43 Circuit 1 current temp (not connected: 999)
+    31: ("water_heater_temp", "float", "buffer"),       # ADCA0 — buffer upper temp (999.0 if no sensor)
+    32: ("circuit2_current_temp", "float", "circuit"),   # ADCA1 — Circuit 2 current temp
+    33: ("lower_buffer_temp", "float", "buffer"),        # ADCA2 — buffer lower temp (999.0 if no sensor)
+    34: ("dhw_current_temp", "float", "dhw"),            # ADCA3 — DHW tank temp
+    35: ("adc_water_outlet_temp", "float", "adc"),       # ADCA4 — Water outlet (999.0 if no sensor)
+    36: ("crossover_temp_heating", "float", "heat_source"),  # ADCA5 — Heating crossover temp
+    37: ("weather_temp_adc", "float", "weather"),        # ADCA6 — Weather sensor (can glitch during block shifts)
+    # 38: ADCA7 — not connected on any known installation
+    39: ("circuit1_current_temp", "float", "circuit"),   # ADCB0 — Circuit 1 current temp (999.0 if no sensor)
 
     # =====================================================================
-    # Calculated / target temps (block 0, indices 50-90)
+    # CIRCUIT — calculated temps & target temps (block 0, indices 50-90)
     # WARNING: indices in this range shift when compressor toggles on/off.
     # Block change detection invalidates these during transitions.
+    # Device map IDs 61-73 (TempCWU, TempBuforUp/Down, TempCircuit2-7, TempWthr)
     # =====================================================================
-    82: ("target_room_temp", "float", "sensor"),       # Room/comfort setpoint
+    82: ("target_room_temp", "float", "circuit"),        # Room/comfort setpoint
 
     # =====================================================================
-    # Work states (block 100)
+    # DHW — domestic hot water state
+    # Device map IDs 101-139
+    # =====================================================================
+    102: ("dhw_state", "byte", "dhw"),                   # HDWSTATE — DHW subsystem state
+
+    # =====================================================================
+    # BUFFER — buffer tank state
+    # Device map IDs 181-221
+    # =====================================================================
+    182: ("buffer_state", "byte", "buffer"),              # BuforSTATE
+
+    # =====================================================================
+    # CIRCUIT — work states for all circuits
+    # Device map: Circuit{N}WorkState, Circuit{N}CalcTemp, Circuit{N}active
     # Values: 0=Off, 1=Comfort, 2=Eco, 3=Auto
     # =====================================================================
-    139: ("heating_work_state", "byte", "sensor"),     # panel #2 Work state (Winter/Summer)
+    139: ("heating_work_state", "byte", "circuit"),       # WS1 — primary work state (Winter/Summer)
+    236: ("circuit1_work_state", "byte", "circuit"),      # Circuit1WorkState
+    237: ("circuit1_calc_temp", "float", "circuit"),      # Circuit1CalcTemp — calculated supply temp
+    279: ("circuit1_active", "byte", "circuit"),          # Circuit1active — 0=inactive, 1=active
+    286: ("circuit2_work_state", "byte", "circuit"),      # Circuit2WorkState
+    287: ("circuit2_calc_temp", "float", "circuit"),      # Circuit2CalcTemp
+    314: ("circuit2_mixer_state", "byte", "circuit"),     # Circuit2MixerState
+
+    # Circuits 3-7 — typically not connected but included for completeness
+    # Circuit 3
+    370: ("circuit3_thermostat_settings", "byte", "circuit"),  # Circuit3ThermostatSettings
+    899: ("circuit3_thermostat_temp", "float", "circuit"),     # Circuit3thermostatTemp
+    901: ("circuit3_active", "byte", "circuit"),               # Circuit3active
+
+    # Circuit 4
+    944: ("circuit4_work_state", "byte", "circuit"),      # Circuit4WorkState
+    945: ("circuit4_calc_temp", "float", "circuit"),      # Circuit4CalcTemp
+    985: ("circuit4_thermostat_temp", "float", "circuit"),# Circuit4thermostatTemp
+    987: ("circuit4_active", "byte", "circuit"),          # Circuit4active
+
+    # Circuit 5
+    995: ("circuit5_work_state", "byte", "circuit"),      # Circuit5WorkState
+    996: ("circuit5_calc_temp", "float", "circuit"),      # Circuit5CalcTemp
+    1036: ("circuit5_thermostat_temp", "float", "circuit"),  # Circuit5thermostatTemp
+    1038: ("circuit5_active", "byte", "circuit"),         # Circuit5active
+
+    # Circuit 6
+    753: ("circuit6_work_state", "byte", "circuit"),      # Circuit6WorkState
+    754: ("circuit6_calc_temp", "float", "circuit"),      # Circuit6CalcTemp
+    779: ("circuit6_thermostat_temp", "float", "circuit"),# Circuit6thermostatTemp
+    781: ("circuit6_active", "byte", "circuit"),          # Circuit6active
+
+    # Circuit 7 (no workstate/calctemp in device map — smaller param set)
+    829: ("circuit7_thermostat_temp", "float", "circuit"),# Circuit7thermostatTemp
 
     # =====================================================================
-    # Pump & mode states
+    # HEAT_SOURCE — pump, compressor control, flow, preset temps
+    # Device map IDs 456-523
     # =====================================================================
-    463: ("heating_source_pump", "byte", "sensor"),    # HeatSourceMainPumpState: 0=off, 1=on
-    1048: ("eco_mode", "word", "sensor"),              # 0=off, 64=on-1, 192=on-2
+    463: ("heating_source_pump", "byte", "heat_source"),  # HeatSourceMainPumpState: 0=off, 1=on
+    485: ("heating_cooling", "byte", "heat_source"),      # HeatingCooling mode setting
+    486: ("current_source_work", "byte", "heat_source"),  # currentSourceWork — active heat source
+    495: ("heating_or_cooling", "byte", "heat_source"),   # HeatingOrCooling — current mode
+    502: ("compressor_speed", "word", "heat_source"),     # compressorSpeed (%)
+    504: ("current_offset", "float", "heat_source"),      # currentOffset (°C)
+    519: ("lack_flow_state", "byte", "heat_source"),      # lackFlowState — flow alarm
+    612: ("current_flow", "float", "heat_source"),        # currentFlow — water flow meter reading
+
+    # =====================================================================
+    # THERMOSTAT — room thermostat readings (wireless zone sensors)
+    # Device map IDs 524-555
+    # Handled dynamically in _process_cycle() because the active index
+    # shifts with block structure changes (scan 524-535 for first valid).
+    # =====================================================================
+    # (dynamic — see _process_cycle thermostat scan)
+
+    # =====================================================================
+    # CIRCULATION — DHW circulation pump
+    # Device map IDs 431-453
+    # =====================================================================
+    432: ("circulation_state", "byte", "circulation"),    # CirculationState
+
+    # =====================================================================
+    # ENERGY — energy metering, work time counters
+    # Device map IDs 914-925
+    # =====================================================================
+    917: ("periodic_energy", "float", "energy"),          # periodicEnergy (kWh)
+    918: ("total_energy", "float", "energy"),             # totalEnergy (kWh)
+    919: ("work_time", "float", "energy"),                # workTime (h)
+    921: ("periodic_work_time", "float", "energy"),       # periodicWorkTime (h)
+
+    # =====================================================================
+    # ECO MODE — operating mode setting
+    # Device map ID 1060 (MOD_Function_setting)
+    # =====================================================================
+    1048: ("eco_mode", "word", "heat_source"),            # 0=off, 64=on-1, 192=on-2
     # 1055: NOT MODONOFF — broadcast indices ≠ regParams tile IDs.
     #       Stays 0 even when compressor is running. Real MODONOFF TBD.
 
     # =====================================================================
-    # Heat pump operational (blocks 400-600)
-    # Only present when HP module is active
+    # ECONET — ecoNET300 network module
+    # Device map IDs 350, 376-389
     # =====================================================================
-    504: ("current_offset", "float", "sensor"),        # currentoffset (°C)
-    # Thermostat indices 524-535 are handled dynamically in _process_cycle()
-    # because the active index shifts with block structure changes.
+    329: ("econet_firmware", "str", "econet"),
 
     # =====================================================================
-    # HP metrics — compressor, fan, pressures (block 1100+)
+    # HP_STATE — HP module operational readback
+    # Device map IDs 1144-1148, 1158-1170, 1205-1207
     # Midea sensor codes in comments. Op param # from service manual p60.
     # =====================================================================
-    1144: ("hp_compressor_freq", "word", "sensor"),    # Op#7  compressor frequency (Hz)
-    1145: ("hp_current_amps", "word", "sensor"),       # Op#37 DC current (A, whole) — lower than AC mains current
-    1146: ("hp_valve_step", "word", "sensor"),         # Op#9  EXV expansion valve (steps, 0-480)
-    1170: ("hp_load_percent", "word", "sensor"),       # Op#33 MOD_Load_output — HP load percentage
-    1180: ("hp_high_pressure", "word", "sensor"),      # Op#15 P1 high-side pressure (kPa)
-    1181: ("hp_low_pressure", "word", "sensor"),       # Op#16 P2 low-side pressure (kPa)
-    1206: ("hp_flap_valve_step", "word", "sensor"),    # EXV secondary reading (480 = standby)
-    1207: ("hp_fan_rpm", "word", "sensor"),            # Op#8  fan speed (RPM)
+    1144: ("hp_compressor_freq", "word", "hp_state"),     # Op#7  compressor frequency (Hz)
+    1145: ("hp_current_amps", "word", "hp_state"),        # Op#37 DC current (A, whole)
+    1146: ("hp_valve_step", "word", "hp_state"),          # Op#9  EXV expansion valve (steps, 0-480)
+    1147: ("hp_capacity_req", "word", "hp_state"),        # MOD_Capasity_requirement
+    1148: ("hp_revised_energy_req", "word", "hp_state"),  # MOD_Revised_energy_requirements
+    1158: ("hp_error_code", "word", "hp_state"),          # MOD_P6_error_code
+    1159: ("hp_odu_current", "word", "hp_state"),         # MOD_ODU_current
+    1160: ("hp_odu_voltage", "word", "hp_state"),         # MOD_ODU_VOLTAGE
+    1161: ("hp_pmv_opening", "word", "hp_state"),         # MOD_PMV_opening_degree
+    1162: ("hp_model", "word", "hp_state"),               # MOD_Model
+    1163: ("hp_program_version", "word", "hp_state"),     # MOD_Program_version
+    1164: ("hp_current_error", "word", "hp_state"),       # MOD_Current_error
+    1165: ("hp_error_1", "word", "hp_state"),             # MOD_Error_1 (history)
+    1166: ("hp_error_2", "word", "hp_state"),             # MOD_Error_2 (history)
+    1167: ("hp_error_3", "word", "hp_state"),             # MOD_Error_3 (history)
+    1168: ("hp_status_bit1", "word", "hp_state"),         # MOD_status_bit1
+    1169: ("hp_status_bit2", "word", "hp_state"),         # MOD_status_bit2
+    1170: ("hp_load_percent", "word", "hp_state"),        # Op#33 MOD_Load_output — HP load %
+    1179: ("hp_horsepower", "word", "hp_state"),          # MOD_HP
+    1183: ("hp_unit_type", "word", "hp_state"),           # MOD_Unit_Type
+    1205: ("hp_compressor_rpm", "word", "hp_state"),      # compressorRPMSpeed (RPM)
+    1206: ("hp_flap_valve_step", "word", "hp_state"),     # valveStep — EXV secondary (480=standby)
+    1207: ("hp_fan_rpm", "word", "hp_state"),             # fanSpeed (RPM)
 
     # =====================================================================
-    # HP module temperatures (raw INT = whole °C)
+    # HP_SENSOR — HP module temperature readback (raw INT = whole °C)
+    # Device map IDs 1149-1182
     # VERIFIED against live panel readings 2026-03-28
     # Midea sensor codes from service manual Table 3-7.1
     # =====================================================================
-
-    # Block 1100 — verified sensors
-    1150: ("hp_evaporator_temp", "word", "sensor"),       # Op#12 T3 — evaporator/fins bottom temp ✓
-    1151: ("hp_t4_outdoor_temp", "word", "sensor"),       # Op#13 T4 — outdoor ambient temp ✓
-    1152: ("hp_discharge_temp", "word", "sensor"),        # Op#10 Tp — compressor discharge pipe temp ✓
-    1154: ("hp_water_outlet_temp", "word", "sensor"),     # Op#20 Tw_out — plate HX water outlet temp ✓
-    # 1149: REMOVED — unclear value, doesn't match T1 or setpoint consistently
-    # 1153: REMOVED — showed 24 when Tw_in=25, not reliable
-    # 1155: REMOVED — always 255 (not connected)
-    # 1156: REMOVED — always 3, unknown sensor
-    # 1157: REMOVED — always 0, not a real sensor
+    1149: ("hp_settings_temp", "word", "hp_sensor"),      # MOD_Settings_TEMP — target temp sent to HP
+    1150: ("hp_evaporator_temp", "word", "hp_sensor"),    # Op#12 T3 — evaporator/fins bottom temp ✓
+    1151: ("hp_t4_outdoor_temp", "word", "hp_sensor"),    # Op#13 T4 — outdoor ambient temp ✓
+    1152: ("hp_discharge_temp", "word", "hp_sensor"),     # Op#10 Tp — compressor discharge pipe temp ✓
+    1153: ("hp_water_inlet_temp_mod", "word", "hp_sensor"),  # MOD_water_inlet_temp (may be unreliable)
+    1154: ("hp_water_outlet_temp", "word", "hp_sensor"),  # Op#20 Tw_out — plate HX water outlet temp ✓
+    1155: ("hp_tb1_temp", "word", "hp_sensor"),           # MOD_Tb1_temp (255=not connected)
+    1156: ("hp_tb2_temp", "word", "hp_sensor"),           # MOD_Tb2_temp (may show 3 — unknown)
+    1157: ("hp_fins_surface_temp", "word", "hp_sensor"),  # MOD_Fins_surface_temperature
 
     # Discovery-confirmed sensors (param IDs = broadcast indices)
-    1171: ("hp_t1_water_temp", "word", "sensor"),         # Op#21 T1 — final leaving water temp ✓
-    1172: ("hp_water_inlet_temp", "word", "sensor"),      # Op#19 Tw_in / T1B — plate HX water inlet temp ✓
-    1173: ("hp_t2_liquid_temp", "word", "sensor"),        # Op#18 T2 — plate HX liquid pipe temp ✓
-    1174: ("hp_t2b_gas_temp", "word", "sensor"),          # Op#17 T2B — plate HX gas pipe temp ✓
+    1171: ("hp_t1_water_temp", "word", "hp_sensor"),      # Op#21 T1 — final leaving water temp ✓
+    1172: ("hp_water_inlet_temp", "word", "hp_sensor"),   # Op#19 Tw_in / T1B — plate HX water inlet ✓
+    1173: ("hp_t2_liquid_temp", "word", "hp_sensor"),     # Op#18 T2 — plate HX liquid pipe temp ✓
+    1174: ("hp_t2b_gas_temp", "word", "hp_sensor"),       # Op#17 T2B — plate HX gas pipe temp ✓
+    1175: ("hp_t5_temp", "word", "hp_sensor"),            # MOD_T5
+    1176: ("hp_ta_temp", "word", "hp_sensor"),            # MOD_Ta — ambient (wire controller)
+    1177: ("hp_current_1", "word", "hp_sensor"),          # MOD_Current_1
+    1178: ("hp_current_2", "word", "hp_sensor"),          # MOD_Current_2
 
-    1182: ("hp_suction_temp", "word", "sensor"),          # Op#11 Th — suction/return-air pipe temp ✓
+    1180: ("hp_high_pressure", "word", "hp_sensor"),      # Op#15 P1 high-side pressure (kPa)
+    1181: ("hp_low_pressure", "word", "hp_sensor"),       # Op#16 P2 low-side pressure (kPa)
+    1182: ("hp_suction_temp", "word", "hp_sensor"),       # Op#11 Th — suction/return-air pipe temp ✓
 
     # =====================================================================
-    # Network info
+    # HP_STATE — multi-module cascade readback (modules 2-5)
+    # Device map IDs 1226-1253
+    # Only present on installations with multiple HP modules.
     # =====================================================================
-    329: ("econet_firmware", "str", "info"),
+    1226: ("hp2_on_off", "word", "hp_state"),             # MOD_ON_OFF2
+    1227: ("hp3_on_off", "word", "hp_state"),             # MOD_ON_OFF3
+    1228: ("hp4_on_off", "word", "hp_state"),             # MOD_ON_OFF4
 }
 
 
@@ -218,12 +354,16 @@ class BroadcastReader:
         transport: GM3SerialTransport,
         flush_callback: Callable[..., Awaitable[None]],
         history_interval: int = 60,
+        active_map: Optional[dict[int, tuple[str, str, str]]] = None,
     ):
         self.transport = transport
         self.flush_callback = flush_callback
         self.history_interval = history_interval
         self.write_lock = asyncio.Lock()  # Held during writes to pause broadcast reads
         self._sensors: dict[str, Any] = {}
+
+        # Use filtered map if provided, otherwise full BROADCAST_MAP
+        self._active_map = active_map if active_map is not None else BROADCAST_MAP
 
         # Block tracking: detect structure changes between cycles
         self._prev_block_sizes: dict[int, int] = {}
@@ -352,8 +492,8 @@ class BroadcastReader:
         # Invalidate sensors from changed/disappeared blocks
         if changed_blocks:
             invalidated = []
-            for idx, (name, _, cat) in BROADCAST_MAP.items():
-                if cat == "info":
+            for idx, (name, _, cat) in self._active_map.items():
+                if cat in STATIC_CATEGORIES:
                     continue
                 if idx in STABLE_INDICES:
                     continue
@@ -372,12 +512,12 @@ class BroadcastReader:
         # Now apply this cycle's values — but SKIP values from changed blocks
         # (their indices are unreliable until the structure stabilizes)
         for idx, raw in self._cycle_raw:
-            mapping = BROADCAST_MAP.get(idx)
+            mapping = self._active_map.get(idx)
             if not mapping:
                 continue
 
             name, vtype, category = mapping
-            if category == "info":
+            if category in STATIC_CATEGORIES:
                 continue
 
             # Skip values from blocks that changed size this cycle
