@@ -49,8 +49,8 @@ def make_push_callback(device_id: str):
     history_ref = device_ref.collection("history")
     alarms_ref = device_ref.collection("alarms")
 
-    # Track last alarm code to detect transitions
-    _last_alarm_code = [0]  # mutable container for closure
+    # Track last alarm codes to detect transitions
+    _last_alarm_codes = [set()]  # mutable container for closure
 
     async def push_readings(readings: dict[str, Any], write_history: bool = False) -> None:
         """Push readings to Firestore under devices/{device_id}/current/live."""
@@ -65,38 +65,49 @@ def make_push_callback(device_id: str):
             history_ref.document(ts).set(doc)
             logger.debug("Appended to devices/%s/history/%s", device_id, ts)
 
-        # Alarm tracking: write to alarms/ when a NEW alarm appears
-        alarm_code = readings.get("centrometal_alarms", 0)
-        if alarm_code != _last_alarm_code[0]:
-            if alarm_code > 0:
-                # New alarm — log it
-                now = datetime.now(timezone.utc)
+        # Alarm tracking: write to alarms/ when alarm state changes.
+        # Two alarm slots: active_alarm_code (idx 170) and alarm_code_2 (idx 213).
+        # active_alarm_count (idx 214) tells how many are active.
+        alarm_codes = set()
+        for field in ("active_alarm_code", "alarm_code_2", "centrometal_alarms"):
+            code = readings.get(field, 0)
+            if code and code > 0:
+                alarm_codes.add(code)
+
+        if alarm_codes != _last_alarm_codes[0]:
+            now = datetime.now(timezone.utc)
+
+            # New alarms that weren't in previous set
+            new_alarms = alarm_codes - _last_alarm_codes[0]
+            for code in new_alarms:
                 alarm_ts = now.strftime("%Y%m%d_%H%M%S")
                 alarm_doc = {
-                    "code": alarm_code,
+                    "code": code,
                     "timestamp": now.isoformat(),
                     "_source": "cmcu_reader",
                 }
                 alarms_ref.document(alarm_ts).set(alarm_doc)
                 logger.warning(
                     "ALARM %d logged to devices/%s/alarms/%s",
-                    alarm_code, device_id, alarm_ts,
+                    code, device_id, alarm_ts,
                 )
-            else:
-                # Alarm cleared — log the clearing event
-                now = datetime.now(timezone.utc)
+
+            # Alarms that cleared
+            cleared_alarms = _last_alarm_codes[0] - alarm_codes
+            for code in cleared_alarms:
                 alarm_ts = now.strftime("%Y%m%d_%H%M%S")
                 alarm_doc = {
-                    "code": 0,
+                    "code": code,
                     "cleared": True,
                     "timestamp": now.isoformat(),
                     "_source": "cmcu_reader",
                 }
                 alarms_ref.document(alarm_ts).set(alarm_doc)
                 logger.info(
-                    "Alarm cleared, logged to devices/%s/alarms/%s",
-                    device_id, alarm_ts,
+                    "Alarm %d cleared, logged to devices/%s/alarms/%s",
+                    code, device_id, alarm_ts,
                 )
-            _last_alarm_code[0] = alarm_code
+
+            _last_alarm_codes[0] = set(alarm_codes)
 
     return push_readings

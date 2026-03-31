@@ -268,10 +268,15 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1228: ("hp4_on_off", "word", "hp_state"),             # MOD_ON_OFF4
 
     # =====================================================================
-    # CONTROLLER — active alarms bitmask
-    # Device map ID 1216
+    # ALARMS — controller alarm state
+    # Discovered via broadcast analysis: idx 170 and 213 hold active alarm
+    # code, idx 214 holds active alarm count. idx 1216 does NOT reflect
+    # panel-level alarms (stays 0 even when alarms are active).
     # =====================================================================
-    1216: ("centrometal_alarms", "word", "heat_source"),    # Active alarm bitmask (0=no alarms)
+    170: ("active_alarm_code", "byte", "heat_source"),     # Active alarm code (0=none, 10=source sensor, etc.)
+    213: ("alarm_code_2", "byte", "heat_source"),          # Second alarm code slot
+    214: ("active_alarm_count", "byte", "heat_source"),    # Number of active alarms
+    1216: ("centrometal_alarms", "word", "heat_source"),    # HP-level alarm register (often 0)
 }
 
 
