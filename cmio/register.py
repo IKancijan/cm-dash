@@ -247,7 +247,7 @@ async def collect_all(
                     if not mapping:
                         continue
                     name, vtype, category = mapping
-                    if category != "info":
+                    if category not in ("controller", "econet"):
                         continue
                     value = decode_value(raw, vtype)
                     if value is not None:
@@ -263,7 +263,7 @@ async def collect_all(
 
         if not info:
             logger.error("No device info received. Check RS-485 connection.")
-            return []
+            return [], {}
 
         # Phase 2: Active probe for controller identity
         logger.info("Phase 2: Probing controller...")
@@ -307,13 +307,13 @@ async def collect_all(
         # Note: panel thermostat temps (THERMOSTAT_100-131) are live data,
         # not static info — they belong in the broadcast reader, not here.
 
-    finally:
-        await transport.close()
-
         # Phase 4: Auto-detect installation
         logger.info("Phase 4: Detecting installation config...")
         installation = await detect_installation(transport, src_address)
         logger.info("  Detected: %s", json.dumps(installation, indent=2))
+
+    finally:
+        await transport.close()
 
     # Build ecosystem list (exclude our own Pi address)
     ecosystem = [
