@@ -195,7 +195,6 @@ async def handle_write_panel(request: web.Request) -> web.Response:
 
     Body: {"command": "eco_mode", "value": "on-1"}
           {"command": "hp_start"}
-          {"command": "hp_start", "circuits": [2]}
           {"command": "hp_stop"}
     """
     if not request.app["writes_enabled"]:
@@ -235,8 +234,7 @@ async def handle_write_panel(request: web.Request) -> web.Response:
                 success = await device.set_eco_mode(value)
 
             elif command == "hp_start":
-                circuits = body.get("circuits")
-                success = await device.hp_start(circuits)
+                success = await device.hp_start()
 
             elif command == "hp_stop":
                 success = await device.hp_stop()

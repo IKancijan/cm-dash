@@ -28,10 +28,6 @@ from .const import (
     RESP_PING,
     RESP_READ_VAL,
     RESP_SCAN,
-    SCAN_ID_CIRCUIT_1,
-    SCAN_ID_CIRCUIT_2,
-    SCAN_ID_CIRCUIT_3,
-    SCAN_ID_CIRCUIT_4,
     SCAN_ID_ECO_MODE,
     SCAN_ID_HP_START,
     TYPE_MAP,
@@ -422,44 +418,16 @@ class GM3Device:
             return True
         return False  # May still have worked even without response
 
-    async def hp_start(self, circuits: list[int] | None = None) -> bool:
-        """Start the heat pump with optional circuit enables.
+    async def hp_start(self) -> bool:
+        """Start the heat pump.
 
-        Args:
-            circuits: List of circuit numbers to enable (1-4).
-                      If None, enables circuits 1+2, disables 3+4 (default).
+        Does NOT touch circuit enables — circuit configuration is managed
+        on the panel to avoid overwriting user settings.
         """
-        if circuits is None:
-            circuits = [1, 2]
-
-        logger.info("Starting HP (circuits=%s)...", circuits)
-
-        # Step 1: Prime with panel state broadcasts
+        logger.info("Starting HP...")
         await self._send_panel_state()
-
-        # Step 2: HP START trigger
         await self._panel_write(SCAN_ID_HP_START, struct.pack("<I", 1))
-        await asyncio.sleep(3)
-
-        # Step 3: Enable/disable circuits
-        circuit_map = {
-            1: SCAN_ID_CIRCUIT_1,
-            2: SCAN_ID_CIRCUIT_2,
-            3: SCAN_ID_CIRCUIT_3,
-            4: SCAN_ID_CIRCUIT_4,
-        }
-        for num, scan_id in circuit_map.items():
-            val = 1 if num in circuits else 0
-            await self._panel_write(scan_id, struct.pack("<I", val))
-
-        # Step 4: Hammer enabled circuits (panel does this)
-        for num in circuits:
-            scan_id = circuit_map.get(num)
-            if scan_id:
-                for _ in range(5):
-                    await self._panel_write(scan_id, struct.pack("<I", 1))
-
-        logger.info("HP start sequence sent")
+        logger.info("HP start sent")
         return True
 
     async def hp_stop(self) -> bool:
