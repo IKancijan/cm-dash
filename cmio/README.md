@@ -51,13 +51,21 @@ Fields are organized by device-level category, matching the HPCU360iCMP controll
 
 Path: `devices/{device_id}/alarms/{YYYYMMDD_HHmmss}`
 
-Written automatically when `centrometal_alarms` changes. Each doc:
+One doc per alarm occurrence. Doc ID is the start timestamp.
 
 ```json
-{"code": 10, "timestamp": "2026-03-27T21:23:04Z", "_source": "cmcu_reader"}
+{
+  "code": 10,
+  "started_at": "2026-03-31T20:18:26Z",
+  "ended_at": "2026-03-31T21:05:00Z",
+  "active": false,
+  "_source": "cmcu_reader"
+}
 ```
 
-When the alarm clears: `{"code": 0, "cleared": true, "timestamp": "...", "_source": "cmcu_reader"}`
+- `active: true` while alarm is ongoing, `false` after it clears
+- `ended_at` absent while alarm is active
+- On service restart, active alarms are recovered from Firestore (no duplicates)
 
 ### Metadata Fields
 
