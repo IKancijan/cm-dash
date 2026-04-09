@@ -202,16 +202,21 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     # =====================================================================
     # HP_STATE — HP module operational readback
     # Device map IDs 1144-1148, 1158-1170, 1205-1207
-    # Midea sensor codes in comments. Op param # from service manual p60.
+    # Names from device_map.json (GM3 CMD_SCAN), cross-referenced with
+    # Midea Modbus mapping table (120L-modbus-0052003044313-V-E.pdf).
+    #
+    # IMPORTANT: GM3 broadcast indices ≠ Modbus register addresses.
+    # The Centrometal controller repackages Midea data in its own order.
+    # ecoNET informationParams IDs are yet another separate numbering.
     # =====================================================================
-    1144: ("hp_compressor_freq", "word", "hp_state"),     # Op#7  compressor frequency (Hz)
-    1145: ("hp_current_amps", "word", "hp_state"),        # Op#37 DC current (A, whole)
-    1146: ("hp_valve_step", "word", "hp_state"),          # Op#9  EXV expansion valve (steps, 0-480)
+    1144: ("hp_compressor_freq", "word", "hp_state"),     # MOD_Operating_frequency — Hz ✓
+    1145: ("hp_operating_mode", "word", "hp_state"),      # MOD_Operating_mode — 0=off, 2=cooling, 3=heating
+    1146: ("hp_exv_step", "word", "hp_state"),            # MOD_Fan_speed (device_map name misleading) — actually EXV1 valve steps
     1147: ("hp_capacity_req", "word", "hp_state"),        # MOD_Capasity_requirement
     1148: ("hp_revised_energy_req", "word", "hp_state"),  # MOD_Revised_energy_requirements
     1158: ("hp_error_code", "word", "hp_state"),          # MOD_P6_error_code
-    1159: ("hp_odu_current", "word", "hp_state"),         # MOD_ODU_current
-    1160: ("hp_odu_voltage", "word", "hp_state"),         # MOD_ODU_VOLTAGE
+    1159: ("hp_odu_current", "word", "hp_state"),         # MOD_ODU_current — outdoor unit gross current (A)
+    1160: ("hp_odu_voltage", "word", "hp_state"),         # MOD_ODU_VOLTAGE — outdoor unit gross voltage (V)
     1161: ("hp_pmv_opening", "word", "hp_state"),         # MOD_PMV_opening_degree
     1162: ("hp_model", "word", "hp_state"),               # MOD_Model
     1163: ("hp_program_version", "word", "hp_state"),     # MOD_Program_version
@@ -221,42 +226,42 @@ BROADCAST_MAP: dict[int, tuple[str, str, str]] = {
     1167: ("hp_error_3", "word", "hp_state"),             # MOD_Error_3 (history)
     1168: ("hp_status_bit1", "word", "hp_state"),         # MOD_status_bit1
     1169: ("hp_status_bit2", "word", "hp_state"),         # MOD_status_bit2
-    1170: ("hp_load_percent", "word", "hp_state"),        # Op#33 MOD_Load_output — HP load %
+    1170: ("hp_load_percent", "word", "hp_state"),        # MOD_Load_output — HP load %
     1179: ("hp_horsepower", "word", "hp_state"),          # MOD_HP
     1183: ("hp_unit_type", "word", "hp_state"),           # MOD_Unit_Type
     1205: ("hp_compressor_rpm", "word", "hp_state"),      # compressorRPMSpeed (RPM)
-    1206: ("hp_flap_valve_step", "word", "hp_state"),     # valveStep — EXV secondary (480=standby)
+    1206: ("hp_valve_step", "word", "hp_state"),          # valveStep — EXV position (steps, 480=standby)
     1207: ("hp_fan_rpm", "word", "hp_state"),             # fanSpeed (RPM)
 
     # =====================================================================
-    # HP_SENSOR — HP module temperature readback (raw INT = whole °C)
+    # HP_SENSOR — HP module temperature & sensor readback (raw INT = whole °C)
     # Device map IDs 1149-1182
-    # VERIFIED against live panel readings 2026-03-28
-    # Midea sensor codes from service manual Table 3-7.1
+    # Cross-referenced with Midea Modbus mapping table.
+    # Sensor abbreviations from Annex E of Midea Installation Manual.
     # =====================================================================
     1149: ("hp_settings_temp", "word", "hp_sensor"),      # MOD_Settings_TEMP — target temp sent to HP
-    1150: ("hp_evaporator_temp", "word", "hp_sensor"),    # Op#12 T3 — evaporator/fins bottom temp ✓
-    1151: ("hp_t4_outdoor_temp", "word", "hp_sensor"),    # Op#13 T4 — outdoor ambient temp ✓
-    1152: ("hp_discharge_temp", "word", "hp_sensor"),     # Op#10 Tp — compressor discharge pipe temp ✓
-    1153: ("hp_water_inlet_temp_mod", "word", "hp_sensor"),  # MOD_water_inlet_temp (may be unreliable)
-    1154: ("hp_water_outlet_temp", "word", "hp_sensor"),  # Op#20 Tw_out — plate HX water outlet temp ✓
-    1155: ("hp_tb1_temp", "word", "hp_sensor"),           # MOD_Tb1_temp (255=not connected)
-    1156: ("hp_tb2_temp", "word", "hp_sensor"),           # MOD_Tb2_temp (may show 3 — unknown)
+    1150: ("hp_evaporator_temp", "word", "hp_sensor"),    # T3 — heat exchanger (evaporator) temp ✓
+    1151: ("hp_t4_outdoor_temp", "word", "hp_sensor"),    # T4 — outdoor ambient temp ✓
+    1152: ("hp_discharge_temp", "word", "hp_sensor"),     # Tp — compressor discharge temp ✓
+    1153: ("hp_water_inlet_temp_mod", "word", "hp_sensor"),  # MOD_water_inlet_temp — Tw_in from HP module
+    1154: ("hp_water_outlet_temp", "word", "hp_sensor"),  # MOD_water_outlet_temp — Tw_out from HP module ✓
+    1155: ("hp_tb1_temp", "word", "hp_sensor"),           # Tbt1 — buffer tank top temp (255=not connected)
+    1156: ("hp_tb2_temp", "word", "hp_sensor"),           # Tbt2 — buffer tank bottom temp
     1157: ("hp_fins_surface_temp", "word", "hp_sensor"),  # MOD_Fins_surface_temperature
 
-    # Discovery-confirmed sensors (param IDs = broadcast indices)
-    1171: ("hp_t1_water_temp", "word", "hp_sensor"),      # Op#21 T1 — final leaving water temp ✓
-    1172: ("hp_water_inlet_temp", "word", "hp_sensor"),   # Op#19 Tw_in / T1B — plate HX water inlet ✓
-    1173: ("hp_t2_liquid_temp", "word", "hp_sensor"),     # Op#18 T2 — plate HX liquid pipe temp ✓
-    1174: ("hp_t2b_gas_temp", "word", "hp_sensor"),       # Op#17 T2B — plate HX gas pipe temp ✓
-    1175: ("hp_t5_temp", "word", "hp_sensor"),            # MOD_T5
-    1176: ("hp_ta_temp", "word", "hp_sensor"),            # MOD_Ta — ambient (wire controller)
-    1177: ("hp_current_1", "word", "hp_sensor"),          # MOD_Current_1
-    1178: ("hp_current_2", "word", "hp_sensor"),          # MOD_Current_2
+    # Discovery-confirmed sensors (param IDs match broadcast indices)
+    1171: ("hp_t1_water_temp", "word", "hp_sensor"),      # T1 — IBH/AHS outlet water temp ✓
+    1172: ("hp_water_inlet_temp", "word", "hp_sensor"),   # T1B — plate HX water inlet temp ✓
+    1173: ("hp_t2_liquid_temp", "word", "hp_sensor"),     # T2 — plate HX refrigerant liquid side temp ✓
+    1174: ("hp_t2b_gas_temp", "word", "hp_sensor"),       # T2B — plate HX refrigerant gas side temp ✓
+    1175: ("hp_t5_temp", "word", "hp_sensor"),            # T5 — DHW tank temp
+    1176: ("hp_ta_temp", "word", "hp_sensor"),            # Ta — indoor ambient temp (room temp control)
+    1177: ("hp_dc_bus_current", "word", "hp_sensor"),     # MOD_Current_1 — DC bus current (×10 = A)
+    1178: ("hp_dc_bus_voltage", "word", "hp_sensor"),     # MOD_Current_2 — DC bus voltage (÷10 = V)
 
-    1180: ("hp_high_pressure", "word", "hp_sensor"),      # Op#15 P1 high-side pressure (kPa)
-    1181: ("hp_low_pressure", "word", "hp_sensor"),       # Op#16 P2 low-side pressure (kPa)
-    1182: ("hp_suction_temp", "word", "hp_sensor"),       # Op#11 Th — suction/return-air pipe temp ✓
+    1180: ("hp_high_pressure", "word", "hp_sensor"),      # P1 — high-side refrigerant pressure (kPa)
+    1181: ("hp_low_pressure", "word", "hp_sensor"),       # P2 — low-side refrigerant pressure (kPa)
+    1182: ("hp_suction_temp", "word", "hp_sensor"),       # Th — compressor suction temp ✓
 
     # =====================================================================
     # HP_STATE — multi-module cascade readback (modules 2-5)
