@@ -29,7 +29,7 @@ cm-dash/
 ### Requirements
 - Python 3.9+ (uses if/elif, not match/case)
 - `requests` library
-- ecoNET300 device on local network
+- ecoNET300 device on local network (if available)
 
 ### Commands
 ```bash

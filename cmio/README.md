@@ -114,6 +114,25 @@ These fields were previously computed by CMIO but are now the frontend's respons
 
 COP notes: ΔT = `hp_water_outlet_temp - hp_water_inlet_temp`. Flow rate not in broadcast — user-configured constant (~1.2 m³/h). `hp_current_amps` is DC side, multiply by ~1.6 for AC estimate. Only calculate when `hp_compressor_freq > 0`.
 
+## CLI
+
+Quick commands without writing Python. When the CMIO service is running, commands go through the API (no serial conflict). When the service is stopped, write commands (hp, eco) use direct serial access.
+
+```bash
+cd ~/cm-dash/cmio
+source venv/bin/activate
+
+./cmio hp stop           # Stop heat pump
+./cmio hp start          # Start heat pump
+./cmio eco off           # Eco mode off
+./cmio eco on-1          # Eco mode on-1
+./cmio eco on-2          # Eco mode on-2
+./cmio snapshot          # Current sensor readings (needs running service)
+./cmio raw               # All raw broadcast values (needs running service)
+./cmio raw 1145          # Single broadcast index
+./cmio status            # Service health check
+```
+
 ## Debug API
 
 Local HTTP server for live broadcast data access. Disabled by default.
@@ -167,7 +186,9 @@ curl -X POST http://pi:8080/api/write \
 
 ```
 cmio/
-├── main.py              # Entry point
+├── main.py              # Service entry point
+├── __main__.py          # CLI entry point (./cmio commands)
+├── cmio                 # Shell wrapper for CLI
 ├── cmcu_reader.py       # Broadcast reader wrapper
 ├── firebase_push.py     # Firestore writer
 ├── api.py               # Debug HTTP API (opt-in via .env)
