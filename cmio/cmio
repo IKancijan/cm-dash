@@ -1,5 +1,6 @@
 #!/bin/bash
-# CMIO CLI wrapper — run from the cmio/ directory or anywhere on Pi
+# CMIO CLI wrapper — run from anywhere on Pi
+# cd to repo root so `python -m cmio` finds the cmio/ package
 DIR="$(cd "$(dirname "$0")" && pwd)"
-cd "$DIR"
+cd "$DIR/.."
 exec python3 -m cmio "$@"
